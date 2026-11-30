@@ -90,6 +90,12 @@ Por que perguntamos: a mensagem será consumida por áreas fora deste sistema, q
 
 Does this all look correct before I generate the artifact?
 
+Resumo das respostas (inalteradas) e do ajuste feito após a divisão da U1:
+
+- Q1 a Q6 seguem como confirmadas: REST com JSON, 10 s sem repetição automática, o programa de negócio é o dono, sem formato prévio das áreas, dados completos mais o que mudou, número de versão.
+- Ajuste: o contrato passa a conhecer a U7 (U1 a U7). Na U1, a publicação não confirmada devolve 503 no mesmo esquema de erro; a U7 acrescenta a distinção entre 503 e 504, a marca de publicação incerta e a tela de status e dados (`GET /clientes/{idCliente}`).
+- Fica aberto, como risco aceito em Units Generation (R-11): a devolução com `PUBLICACAO_PENDENTE` é da U4, mas a marca nasce na U7 e U4 não depende dela.
+
 - Looks correct
 - Request changes
 

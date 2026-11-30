@@ -170,6 +170,16 @@
         ]
       },
       {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/aidlc/spaces/default/knowledge/aidlc-site/hook.mjs\"",
+            "timeout": 30
+          }
+        ]
+      },
+      {
         "matcher": "Task|Agent",
         "hooks": [
           {

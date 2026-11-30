@@ -5,13 +5,13 @@ Este documento fixa os contratos do sistema: o que cruza cada fronteira, em que 
 - **Interface e negócio:** o programa de interfaces chama o programa de negócio, em todas as unidades (Q2 de Units Generation: dois programas publicáveis).
 - **Tópico:** o programa de negócio publica o cadastro aceito para as áreas que ficam fora do sistema.
 
-As unidades U1 a U6 não têm contrato entre si, porque estendem os mesmos blocos no mesmo programa. As interfaces entre os blocos dentro do programa de negócio ficam para Functional Design. O e-mail e o banco de dados são dependências, não contratos que o sistema oferece.
+As unidades U1 a U7 não têm contrato entre si, porque estendem os mesmos blocos no mesmo programa. As interfaces entre os blocos dentro do programa de negócio ficam para Functional Design. O e-mail e o banco de dados são dependências, não contratos que o sistema oferece.
 
 ## Contratos
 
 | # | Provider Unit | Consumer | Mechanism | Owner |
 |---|---|---|---|---|
-| C1 | Programa de negócio: U1 (base), estendido por U2 a U6 | Programa de interfaces (InterfaceComum, InterfaceCadastro, InterfaceBackoffice) | HTTP com mensagens JSON, estilo REST (OpenAPI) | Programa de negócio |
+| C1 | Programa de negócio: U1 (base), estendido por U2 a U7 | Programa de interfaces (InterfaceComum, InterfaceCadastro, InterfaceBackoffice) | HTTP com mensagens JSON, estilo REST (OpenAPI) | Programa de negócio |
 | C2 | Programa de negócio: U1 (primeiro cadastro), estendido por U5 (pedidos) | External: áreas que recebem o tópico | Mensagem publicada em tópico, entrega pelo menos uma vez (AsyncAPI) | Programa de negócio |
 
 ## C1 — API entre interfaces e negócio
@@ -116,7 +116,7 @@ paths:
   /clientes/{idCliente}:
     get:
       summary: Dados cadastrais e status (US9.1)
-      x-unidade: U1
+      x-unidade: U7
       parameters: [ { $ref: '#/components/parameters/idCliente' } ]
       responses:
         '200': { description: Cliente, content: { application/json: { schema: { $ref: '#/components/schemas/Cliente' } } } }
@@ -258,7 +258,7 @@ paths:
   /processos/{idProcesso}/decisoes:
     post:
       summary: Aceitar ou devolver (US5.1, US5.2, US5.3); só o Backoffice
-      x-unidade: U1 (aceitar), U4 (devolver, separação de funções, decisão simultânea)
+      x-unidade: U1 (aceitar; na U1 a publicação não confirmada devolve 503 no mesmo esquema Erro, com o limite de 10 s), U7 (distinção entre 503 e 504 e a marca de publicação incerta, US6.3), U4 (devolver, separação de funções, decisão simultânea)
       parameters: [ { $ref: '#/components/parameters/idProcesso' } ]
       requestBody:
         required: true
@@ -477,7 +477,7 @@ channels:
 | Contrato | Pergunta | Bloqueia |
 |---|---|---|
 | C2 | Quem são as áreas que recebem o tópico e quem fala por elas para combinar o formato antes de construir? | U1 (a publicação) |
-| C2 | Depois de uma publicação incerta (`504`), a regra "só aceitar de novo, nunca devolver" é aceita? Ela exige que o processo guarde essa marca, e é uma suposição desta especificação. A alternativa é aceitar o risco de as áreas receberem um aceite de processo que depois foi devolvido, com dono e prazo para tratar. | U1 e U4 |
+| C2 | Depois de uma publicação incerta (`504`), a regra "só aceitar de novo, nunca devolver" é aceita? Ela exige que o processo guarde essa marca, e é uma suposição desta especificação. A alternativa é aceitar o risco de as áreas receberem um aceite de processo que depois foi devolvido, com dono e prazo para tratar. Com a divisão da U1, a marca nasce na U7 e a devolução com `PUBLICACAO_PENDENTE` é da U4, mas U4 não depende de U7 no grafo (ressalva R-11 de Units Generation, aceita como risco): decidir em Functional Design se a marca fica na U1 ou se entra a aresta U4 para U7. | U1, U4 e U7 |
 | C2 | A ordem das mensagens de um mesmo cliente é garantida? Duas mensagens seguidas (por exemplo, um novo cadastro e logo uma alteração) podem chegar fora de ordem, e `idProcesso` só evita repetição, não ordena. | U5 |
 | C2 | Os dados pessoais seguem sem máscara no tópico (NFR6, LGPD adiada). Alguma área consumidora exige máscara ou restringe campos? | U1 |
 | C2 | Quem pode assinar o tópico, como se autentica e se o canal é criptografado? Decidido em NFR Design, junto com a análise da LGPD. | U1 |

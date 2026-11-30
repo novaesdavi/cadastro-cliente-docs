@@ -23,7 +23,7 @@ Por que perguntamos: a ordem entre as Bolts depois de U1 é uma escolha de valor
 - C. Uma mistura: o risco primeiro até a decisão completa (U3 e U4), depois valor primeiro (U6, U2, U5).
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q2. [Entrega] As Bolts devem ser ordenadas por uma pontuação formal?
 
@@ -33,7 +33,7 @@ Por que perguntamos: existe um método de pontuação (WSJF: valor mais urgênci
 - B. Sim: pontuar cada unidade com WSJF e ordenar pelo resultado, respeitando as dependências. Mais formal e rastreável, mas exige que você dê notas de valor e urgência a cada unidade.
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q3. [Entrega] Qual deve ser o tamanho de uma Bolt?
 
@@ -44,7 +44,7 @@ Por que perguntamos: cada unidade já é uma fatia de funcionalidade coerente, c
 - C. Fatias que cortam as unidades. Mais flexível, mas desfaz a divisão do Units Generation e exigiria revisá-la.
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q4. [Entrega] A U1 deve ser dividida?
 
@@ -54,7 +54,7 @@ Por que perguntamos: a U1 tem 11 das 31 histórias e é classificada como XL (a 
 - B. Voltar a Units Generation e dividir a U1 em duas unidades: a fatia mínima (entrar, consultar CPF, cadastrar, enviar, aceitar, publicar) e um complemento (falha na publicação, status e dados). Primeira demonstração mais cedo, com um passo extra de aprovação.
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: B (feito: a U1 foi dividida em Units Generation, nasceu a U7)
 
 ## Q5. [Entrega] As Bolts podem ser construídas ao mesmo tempo?
 
@@ -64,7 +64,7 @@ Por que perguntamos: U2, U3 e U6 não dependem entre si, e poderiam ser constru�
 - B. Em lotes de unidades independentes (U2, U3 e U6 juntas, por exemplo), com cada unidade em sua cópia do projeto. Mais rápido no total, mas exige juntar mudanças no mesmo código.
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q6. [Entrega] Algo fora do time pode atrasar a construção?
 
@@ -80,7 +80,7 @@ Por que perguntamos: levantei as dependências de fora que aparecem nos document
 - B. Há mais itens ou algum deles tem dono e prazo que você já conhece. Vou informar.
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q7. [Produto] O que mais preocupa você nesta construção, para tratarmos cedo?
 
@@ -91,7 +91,7 @@ Por que perguntamos: a Bolt que trata o ponto de maior preocupação deve vir ce
 - C. As regras de decisão: separação de funções e decisão simultânea do Backoffice.
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Assumptions & Open Questions
 
@@ -110,3 +110,24 @@ Por que perguntamos: a Bolt que trata o ponto de maior preocupação deve vir ce
 - `aidlc/spaces/default/intents/261109-cadastro-cliente-mvp/inception/contract-design/contract-summary.md`: perguntas em aberto de U1 e U4.
 - `aidlc/spaces/default/intents/261109-cadastro-cliente-mvp/inception/practices-discovery/team-practices.md`: fatia fina primeiro, publicação manual, congelamento de fim de ano.
 - `aidlc/spaces/default/intents/261109-cadastro-cliente-mvp/inception/requirements-analysis/requirements.md`: prazo, restrições.
+
+## Consolidated Summary Confirmation
+
+Does this all look correct before I generate the artifact?
+
+Resumo das respostas de Delivery Planning:
+
+- Q1 (A, valor primeiro): depois da fatia fina, entram as unidades com histórias Must e, por último, os pedidos (U5).
+- Q2 (A): sem pontuação formal; a ordem vem da prioridade Must e Should, do risco e das dependências, explicada em palavras.
+- Q3 (A): uma unidade por Bolt (um passo de construção que termina em algo que roda).
+- Q4 (B): a U1 foi dividida em Units Generation; nasceu a U7 (falha na publicação e status e dados). Total de 7 unidades e 7 Bolts.
+- Q5 (A): uma Bolt de cada vez (serial).
+- Q6 (A): as dependências de fora são só as cinco listadas (tópico e formato das áreas, provedor de e-mail e endereço de alerta, carga das contas, quem aprova produção, conta AWS).
+- Q7 (A): a maior preocupação é a publicação no tópico; por isso a U7 vem logo depois da fatia fina.
+- Ordem proposta: B1 U1, B2 U7, B3 U3, B4 U4, B5 U6, B6 U2, B7 U5. Respeita as dependências (U2, U6 e U5 precisam da U7; U4 precisa da U3; U5 precisa da U4).
+- Previsão de trabalho, que são estimativas minhas e você ajusta: U1 3 semanas, U7 1, U3 2, U4 2, U6 1, U2 1, U5 3, num total de 13 semanas a partir de 07/12/2026, com o congelamento de fim de ano no meio.
+
+- Looks correct
+- Request changes
+
+[Answer]: Looks correct

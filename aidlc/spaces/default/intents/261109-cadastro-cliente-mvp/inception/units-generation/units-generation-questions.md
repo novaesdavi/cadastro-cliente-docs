@@ -57,6 +57,16 @@ Por que perguntamos: unidades sem dependência entre si podem ser construídas a
 
 [Answer]: A
 
+## Q6. [Arquitetura] Como dividir a U1, que ficou com 11 histórias e porte XL?
+
+Por que perguntamos: ao planejar a entrega (Delivery Planning, Q4), a pessoa escolheu dividir a U1 em duas unidades para ter a primeira demonstração mais cedo. Esta pergunta registra o corte. Vale a proposta apresentada naquela pergunta: a fatia mínima fica na U1, e a falha na publicação e a consulta de status e dados vão para uma unidade nova (U7).
+
+- A. Fatia mínima na U1 (entrar, acesso por perfil, consultar o CPF e ver o que já existe, preencher o cadastro, enviar, fila, aceitar e publicar: US1.1, US1.4, US2.1, US2.2, US3.1, US4.1, US4.2, US5.2, US6.1) e complemento na U7 (falha na publicação e consulta de status e dados: US6.3 e US9.1). **Escolhida** em Delivery Planning, Q4, opção B (mensagem 9bfa8183).
+- B. Outro corte (por exemplo, tirar também a consulta do CPF da U1). Mais cedo ainda, mas a fatia deixa de ser demonstrável.
+- X. Other (please specify)
+
+[Answer]: A
+
 ## Assumptions & Open Questions
 
 - [assumption] A primeira unidade é a fatia fina de ponta a ponta da prática do time (entrar, cadastrar, enviar, aceitar, publicar), já que `skeleton` se aplica ao MVP. O que entra nela, o que demonstra e como se verifica ficam para Delivery Planning.
@@ -76,6 +86,12 @@ Por que perguntamos: unidades sem dependência entre si podem ser construídas a
 ## Consolidated Summary Confirmation
 
 Does this all look correct before I generate the artifact?
+
+Resumo das respostas, agora com a divisão da U1:
+
+- Q1 a Q5 seguem como confirmadas (fatias de funcionalidade, dois programas, unidades médias, Clientes e Processos juntos, dependências mínimas).
+- Q6: a U1 é dividida. A U1 fica com a fatia mínima (9 histórias: US1.1, US1.4, US2.1, US2.2, US3.1, US4.1, US4.2, US5.2, US6.1, porte L) e a nova U7 u7-falha-e-status recebe US6.3 e US9.1 (porte S).
+- Total: 7 unidades. U2 (alertas) e U6 (histórico) passam a depender também da U7; U5 depende de U7 pela falha de publicação dos pedidos.
 
 - Looks correct
 - Request changes
