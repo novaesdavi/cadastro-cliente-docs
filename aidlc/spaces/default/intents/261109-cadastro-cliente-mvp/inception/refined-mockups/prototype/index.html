@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo — Sistema de Cadastro de Clientes</title>
+<style>
+  :root {
+    --azul: #106EBE; --marinho: #0B1F33; --menta: #0FFCBE; --branco: #FFFFFF;
+    --cinza-fundo: #F3F5F8; --cinza-borda: #6B7280; --erro: #B3261E; --atencao: #8A5A00; --atencao-fundo: #FFF4D6;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--marinho); background: var(--cinza-fundo); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  a.pular { position: absolute; left: -999px; top: 0; background: var(--branco); padding: 8px; }
+  a.pular:focus { left: 8px; top: 8px; }
+  :focus-visible { outline: 3px solid var(--marinho); outline-offset: 2px; box-shadow: 0 0 0 5px var(--branco); }
+  header { background: var(--azul); color: var(--branco); padding: 12px 32px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  header strong { font-size: 18px; }
+  header .quem { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  header select { font: inherit; }
+  nav { background: var(--branco); border-bottom: 1px solid var(--cinza-borda); padding: 0 32px; display: flex; gap: 8px; flex-wrap: wrap; }
+  nav button { background: none; border: 0; border-bottom: 4px solid transparent; padding: 12px 16px; font: inherit; color: var(--marinho); cursor: pointer; }
+  nav button[aria-current="page"] { border-bottom-color: var(--azul); font-weight: 700; }
+  main { max-width: 1440px; margin: 0 auto; padding: 24px 32px; }
+  h1 { font-size: 28px; margin: 0 0 16px; }
+  h2 { font-size: 22px; margin: 24px 0 8px; }
+  .cartao { background: var(--branco); border: 1px solid #d5dae1; border-radius: 4px; padding: 24px; }
+  .login { max-width: 440px; margin: 48px auto; }
+  label { display: block; font-size: 14px; font-weight: 700; margin: 12px 0 4px; }
+  input, textarea { width: 100%; height: 40px; border: 1px solid var(--cinza-borda); border-radius: 4px; padding: 0 8px; font: inherit; color: var(--marinho); background: var(--branco); }
+  textarea { height: 80px; padding: 8px; }
+  input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--erro); border-width: 2px; }
+  input:disabled { background: #eef0f3; }
+  .erro { color: var(--erro); font-size: 14px; margin: 4px 0 0; }
+  .linha { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .linha.dois { grid-template-columns: repeat(2, 1fr); }
+  .com-botao { display: flex; gap: 8px; align-items: flex-end; }
+  button.b { height: 40px; min-width: 44px; padding: 0 16px; border-radius: 4px; border: 2px solid var(--azul); background: var(--azul); color: var(--branco); font: inherit; cursor: pointer; }
+  button.b.sec { background: var(--branco); color: var(--azul); }
+  button.b.perigo { background: var(--branco); color: var(--erro); border-color: var(--erro); }
+  button.b[aria-disabled="true"] { background: #e3e6ea; color: #444b55; border-color: #c4c9d0; cursor: not-allowed; }
+  .acoes { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; align-items: center; }
+  .rolagem { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: var(--branco); }
+  caption { text-align: left; font-weight: 700; padding: 8px 0; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #d5dae1; white-space: nowrap; }
+  th button { background: none; border: 0; font: inherit; font-weight: 700; cursor: pointer; color: var(--marinho); padding: 0; }
+  .faixa { padding: 12px 16px; border-radius: 4px; margin: 0 0 16px; border: 1px solid; display: flex; gap: 8px; align-items: flex-start; }
+  .faixa .ic { font-weight: 700; }
+  .faixa.erro-f { background: #fdecea; color: var(--erro); border-color: var(--erro); }
+  .faixa.atencao { background: var(--atencao-fundo); color: var(--atencao); border-color: var(--atencao); }
+  .faixa.ok { background: var(--menta); color: var(--marinho); border-color: var(--marinho); }
+  .faixa.info { background: var(--branco); color: var(--marinho); border-color: var(--azul); }
+  .faixa button { margin-left: auto; }
+  .etq { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 14px; border: 1px solid var(--cinza-borda); background: var(--branco); color: var(--marinho); }
+  .etq.novo { border-color: var(--azul); }
+  .etq.ativo, .etq.aceito { background: var(--menta); border-color: var(--marinho); }
+  .etq.enviado { background: var(--azul); color: var(--branco); border-color: var(--azul); }
+  .etq.devolvido { background: var(--atencao-fundo); color: var(--atencao); border-color: var(--atencao); }
+  .etq.cancelado, .etq.descartado { background: var(--cinza-fundo); }
+  .tela { display: none; } .tela.ativa { display: block; }
+  dialog { border: 2px solid var(--marinho); border-radius: 4px; padding: 24px; max-width: 520px; width: calc(100% - 32px); }
+  dialog::backdrop { background: rgba(11,31,51,.6); }
+  .nota { font-size: 14px; color: #3d4654; }
+  .faixa-proto { background: var(--marinho); color: var(--branco); padding: 8px 32px; font-size: 14px; }
+  @media (max-width: 1279px) {
+    main { padding: 16px; } header, nav { padding-left: 16px; padding-right: 16px; }
+    .linha, .linha.dois { grid-template-columns: 1fr; }
+    .acoes { flex-direction: column; align-items: stretch; }
+    .com-botao { flex-direction: column; align-items: stretch; }
+  }
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div class="faixa-proto" role="note">Protótipo de design, com dados de exemplo; nada é salvo. Cobre: login, esqueci minha senha, status, consulta, cadastro, dados, histórico, lista, análise, pedidos, devolvido e os diálogos D01 a D05. Não cobre: troca de senha no primeiro acesso (S11), nova senha pelo link (S13), edição simultânea e a troca de CPF. Entre com qualquer usuário e a senha "senha123".</div>
+<div id="vivo" class="sr" role="status" aria-live="polite"></div>
+<header role="banner" id="topo" hidden>
+  <strong>Sistema de Cadastro de Clientes</strong>
+  <div class="quem">
+    <label for="perfil" style="margin:0">Perfil de demonstração</label>
+    <select id="perfil">
+      <option value="cad">Ana Souza · Cadastro</option>
+      <option value="bo">Bruno Lima · Backoffice</option>
+      <option value="dual">Ana Souza · Cadastro e Backoffice</option>
+    </select>
+    <button class="b sec" id="sair" type="button">Sair</button>
+  </div>
+</header>
+<nav aria-label="Principal" id="menu" hidden>
+  <button type="button" data-ir="status">Status</button>
+  <button type="button" data-ir="consulta">Consulta de CPF</button>
+  <button type="button" data-ir="lista" id="menu-lista">Processos enviados</button>
+</nav>
+<main id="conteudo" tabindex="-1">
+
+<!-- S01 Login -->
+<section class="tela ativa" id="login" data-titulo="Entrar" aria-labelledby="t-login">
+  <div class="cartao login">
+    <h1 id="t-login">Entrar</h1>
+    <div id="login-erro" class="faixa erro-f" role="alert" hidden><span class="ic" aria-hidden="true">✖</span><span id="login-erro-txt">Usuário ou senha inválidos.</span></div>
+    <label for="u">Usuário</label><input id="u" autocomplete="username">
+    <label for="s">Senha</label><input id="s" type="password" autocomplete="current-password">
+    <div class="acoes"><button class="b" type="button" id="entrar">Entrar</button>
+    <a href="#" id="esqueci">Esqueci minha senha</a></div>
+  </div>
+</section>
+
+<!-- S12 Esqueci a senha -->
+<section class="tela" id="esqueci-tela" data-titulo="Redefinir senha" aria-labelledby="t-esq">
+  <div class="cartao login">
+    <h1 id="t-esq">Redefinir senha</h1>
+    <label for="em">E-mail da sua conta</label><input id="em" type="email" autocomplete="email">
+    <div class="acoes"><button class="b" type="button" id="enviar-link">Enviar link</button>
+    <a href="#" data-ir="login">Voltar para o login</a></div>
+  </div>
+</section>
+
+<!-- S02 Status -->
+<section class="tela" id="status" data-titulo="Status dos cadastros" aria-labelledby="t-status">
+  <h1 id="t-status">Status dos cadastros</h1>
+  <label for="busca">Buscar por CPF</label>
+  <div style="display:flex;gap:12px;max-width:520px"><input id="busca" inputmode="numeric" placeholder="000.000.000-00" aria-describedby="busca-erro"><button class="b" type="button" id="buscar">Buscar</button></div>
+  <div id="busca-erro" class="erro" role="alert" hidden>CPF inválido.</div>
+  <div class="rolagem" style="margin-top:16px">
+  <table class="ord" id="tab-status">
+    <caption>Cadastros</caption>
+    <thead><tr>
+      <th scope="col" aria-sort="none"><button type="button" data-ord="0">CPF<span aria-hidden="true" class="seta"></span></button></th>
+      <th scope="col" aria-sort="none"><button type="button" data-ord="1">Nome<span aria-hidden="true" class="seta"></span></button></th>
+      <th scope="col" aria-sort="none"><button type="button" data-ord="2">Cliente<span aria-hidden="true" class="seta"></span></button></th>
+      <th scope="col" aria-sort="none"><button type="button" data-ord="3">Processo<span aria-hidden="true" class="seta"></span></button></th>
+      <th scope="col" aria-sort="none"><button type="button" data-ord="4">Id Proc<span aria-hidden="true" class="seta"></span></button></th>
+      <th scope="col">Ações</th></tr></thead>
+    <tbody>
+      <tr><td>111.222.333-44</td><td>Ana Souza</td><td>Novo</td><td><span class="etq">Rascunho</span></td><td>1</td><td><button class="b sec" type="button" data-abrir="11122233344">Abrir</button></td></tr>
+      <tr><td>555.666.777-88</td><td>Rui Lima</td><td>Ativo</td><td><span class="etq enviado">Enviado p/ BO</span></td><td>4</td><td><button class="b sec" type="button" data-abrir="55566677788">Dados</button></td></tr>
+      <tr><td>333.444.555-66</td><td>Lia Matos</td><td>Ativo</td><td><span class="etq aceito">Aceito</span></td><td>3</td><td><button class="b sec" type="button" data-abrir="33344455566">Dados</button></td></tr>
+      <tr><td>222.333.444-55</td><td>Eva Costa</td><td>Ativo</td><td><span class="etq devolvido">Devolvido</span></td><td>2</td><td><button class="b sec" type="button" data-abrir="22233344455">Abrir</button></td></tr>
+      <tr><td>444.555.666-77</td><td>Gil Nunes</td><td>Cancelado</td><td><span class="etq aceito">Aceito</span></td><td>2</td><td><button class="b sec" type="button" data-abrir="44455566677">Dados</button></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- S03 Consulta -->
+<section class="tela" id="consulta" data-titulo="Consulta de CPF" aria-labelledby="t-cons">
+  <h1 id="t-cons">Consulta de CPF</h1>
+  <label for="cpf-c">CPF</label>
+  <div style="display:flex;gap:12px;max-width:520px"><input id="cpf-c" inputmode="numeric"><button class="b" type="button" id="consultar">Consultar</button></div>
+  <div id="resultado" style="margin-top:16px"></div>
+  <p class="nota">Para testar: 000.000.000-00 (inválido), 123.456.789-09 (sem cadastro), 111.222.333-44 (Novo, rascunho), 555.666.777-88 (Ativo, processo enviado), 333.444.555-66 (Ativo, sem processo aberto), 222.333.444-55 (Ativo, processo devolvido) e 444.555.666-77 (Cancelado, sem processo aberto). Os CPFs de exemplo são aceitos só neste protótipo.</p>
+</section>
+
+<!-- S04 Cadastro -->
+<section class="tela" id="cadastro" data-titulo="Cadastro do cliente" aria-labelledby="t-cad">
+  <h1 id="t-cad">Cadastro do cliente</h1>
+  <p>Cliente: <span class="etq novo">Novo</span> &nbsp; Processo Id 1 &nbsp; <span class="etq">Rascunho</span></p>
+  <div id="cad-leitura" class="faixa info" role="note" hidden><span class="ic" aria-hidden="true">ℹ</span>Só o Setor de Cadastro edita este processo.</div>
+  <div id="cad-resumo" class="faixa erro-f" role="alert" hidden><span class="ic" aria-hidden="true">✖</span>Corrija os campos marcados.</div>
+  <div class="cartao">
+    <fieldset id="cad-campos" style="border:0;padding:0;margin:0">
+    <h2 style="margin-top:0">Dados pessoais</h2>
+    <div class="linha">
+      <div><label for="nome">Nome *</label><input id="nome" aria-required="true" aria-describedby="nome-e"><div class="erro" id="nome-e" hidden>Informe o nome.</div></div>
+      <div><label for="cpf">CPF *</label><div class="com-botao"><input id="cpf" aria-required="true" inputmode="numeric"><button class="b sec" type="button" id="verificar">Verificar CPF</button></div><div class="nota" id="cpf-msg" role="status"></div></div>
+      <div><label for="nasc">Data de nascimento</label><input id="nasc" placeholder="dd/mm/aaaa"></div>
+    </div>
+    <h2>Contato</h2>
+    <div class="linha dois">
+      <div><label for="mail">E-mail</label><input id="mail" type="email" aria-describedby="mail-e"><div class="erro" id="mail-e" hidden>Informe um e-mail no formato nome@dominio.</div></div>
+      <div><label for="tel">Telefone</label><input id="tel" placeholder="(11) 90000-0000"></div>
+    </div>
+    <h2>Endereço</h2>
+    <p class="nota">Se preencher um campo, os demais (menos complemento) são exigidos.</p>
+    <div class="linha"><div><label for="cep">CEP</label><input id="cep"></div><div><label for="rua">Rua</label><input id="rua"></div><div><label for="num">Número</label><input id="num"></div></div>
+    <div class="linha"><div><label for="comp">Complemento</label><input id="comp"></div><div><label for="bairro">Bairro</label><input id="bairro"></div><div><label for="cid">Cidade</label><input id="cid"></div></div>
+    </fieldset>
+  </div>
+  <div class="acoes" id="cad-acoes">
+    <button class="b sec" type="button" id="salvar">Salvar</button>
+    <button class="b" type="button" id="enviar">Enviar para Backoffice</button>
+    <button class="b perigo" type="button" id="descartar">Descartar</button>
+  </div>
+</section>
+
+<!-- S05 Dados -->
+<section class="tela" id="dados" data-titulo="Dados cadastrais" aria-labelledby="t-dados">
+  <h1 id="t-dados">Dados cadastrais</h1>
+  <div class="cartao">
+    <p id="d-cab"></p>
+    <dl id="d-lista"></dl>
+    <p id="d-proc"></p>
+    <div class="acoes"><button class="b sec" type="button" data-ir="historico">Ver histórico</button>
+    <span id="d-pedidos" class="acoes" style="margin:0">
+      <button class="b sec" type="button" data-pedido="alteracao" id="p-alt">Pedir alteração</button>
+      <button class="b perigo" type="button" data-pedido="cancelamento" id="p-can">Pedir cancelamento</button>
+      <button class="b sec" type="button" data-pedido="reabertura" id="p-reab">Reabrir cadastro</button>
+    </span></div>
+  </div>
+</section>
+
+<!-- S06 Histórico -->
+<section class="tela" id="historico" data-titulo="Histórico do cadastro" aria-labelledby="t-hist">
+  <h1 id="t-hist">Histórico do cadastro</h1>
+  <div class="rolagem"><table><caption>Cliente Id 7 · 333.444.555-66</caption>
+    <thead><tr><th scope="col">Data e hora</th><th scope="col">Usuário</th><th scope="col">Ação</th><th scope="col">Antes</th><th scope="col">Depois</th></tr></thead>
+    <tbody>
+      <tr><td>02/11 10:15</td><td>Ana</td><td>Salvou rascunho</td><td>—</td><td>—</td></tr>
+      <tr><td>02/11 10:40</td><td>Ana</td><td>Enviou</td><td>Rascunho</td><td>Enviado p/ BO</td></tr>
+      <tr><td>02/11 11:05</td><td>Rui</td><td>Aceitou</td><td>Enviado p/ BO</td><td>Aceito</td></tr>
+    </tbody></table></div>
+</section>
+
+<!-- S07 Lista -->
+<section class="tela" id="lista" data-titulo="Processos enviados" aria-labelledby="t-lista">
+  <h1 id="t-lista">Processos enviados</h1>
+  <div class="rolagem"><table class="ord" id="tab-lista">
+    <caption>Esperando decisão</caption>
+    <thead><tr>
+      <th scope="col" aria-sort="ascending"><button type="button" data-ord="0">Enviado em<span aria-hidden="true" class="seta"> ▲</span></button></th>
+      <th scope="col" aria-sort="none"><button type="button" data-ord="1">Id Proc<span aria-hidden="true" class="seta"></span></button></th>
+      <th scope="col" aria-sort="none"><button type="button" data-ord="2">CPF<span aria-hidden="true" class="seta"></span></button></th>
+      <th scope="col" aria-sort="none"><button type="button" data-ord="3">Nome<span aria-hidden="true" class="seta"></span></button></th>
+      <th scope="col" aria-sort="none"><button type="button" data-ord="4">Enviado por<span aria-hidden="true" class="seta"></span></button></th>
+      <th scope="col" aria-sort="none"><button type="button" data-ord="5">Tipo<span aria-hidden="true" class="seta"></span></button></th>
+      <th scope="col">Ações</th></tr></thead>
+    <tbody>
+      <tr><td>02/11 10:40</td><td>4</td><td>555.666.777-88</td><td>Rui Lima</td><td>Ana</td><td>Alteração</td><td><button class="b sec" type="button" data-analisar="Ana">Analisar</button></td></tr>
+      <tr><td>02/11 11:20</td><td>1</td><td>777.888.999-00</td><td>Bia Reis</td><td>Leo</td><td>Novo</td><td><button class="b sec" type="button" data-analisar="Leo">Analisar</button></td></tr>
+      <tr><td>02/11 14:05</td><td>6</td><td>666.777.888-99</td><td>Teo Dias</td><td>Ana</td><td>Cancelamento</td><td><button class="b sec" type="button" data-analisar="Ana">Analisar</button></td></tr>
+    </tbody></table></div>
+</section>
+
+<!-- S08 Análise -->
+<section class="tela" id="analise" data-titulo="Análise do processo" aria-labelledby="t-an">
+  <h1 id="t-an">Análise do processo</h1>
+  <p>Processo Id 4 · Tipo: Alteração · Enviado por: <span id="an-por">Ana</span></p>
+  <div id="an-erro" class="faixa erro-f" role="alert" hidden><span class="ic" aria-hidden="true">✖</span>Não foi possível publicar. O processo continua em Enviado para Backoffice. Aceite novamente.</div>
+  <div id="an-bloq" class="faixa atencao" role="note" hidden><span class="ic" aria-hidden="true">⚠</span>Você enviou este processo e não pode decidi-lo.</div>
+  <div class="rolagem"><table><caption>Alterações pedidas</caption>
+    <thead><tr><th scope="col">Campo</th><th scope="col">Antes</th><th scope="col">Depois</th></tr></thead>
+    <tbody><tr><td>Telefone</td><td>(11) 90000-0000</td><td>(11) 91111-1111</td></tr><tr><td>Endereço: UF</td><td>SP</td><td>RJ</td></tr></tbody></table></div>
+  <p>Motivo do pedido: telefone mudou.</p>
+  <div class="acoes">
+    <button class="b" type="button" id="aceitar">Aceitar</button>
+    <button class="b sec" type="button" id="devolver" data-motivo="Devolver para correção" data-destino="lista">Devolver para correção</button>
+    <button class="b sec" type="button" data-ir="lista">Voltar</button>
+    <label style="margin:0;font-weight:400"><input type="checkbox" id="falha" style="width:auto;height:auto"> Simular falha na publicação</label>
+  </div>
+</section>
+
+<!-- S10 Processo com pedido (Devolvido) -->
+<section class="tela" id="pedido" data-titulo="Processo com pedido" aria-labelledby="t-ped">
+  <h1 id="t-ped">Processo com pedido</h1>
+  <p>Cliente: Eva Costa · <span class="etq ativo">Ativo</span> · 222.333.444-55</p>
+  <p>Processo Id 2 · Pedido: Alteração · <span class="etq devolvido">Devolvido para correção</span></p>
+  <div class="faixa atencao" role="note"><span class="ic" aria-hidden="true">⚠</span><span><b>Motivo da devolução:</b> telefone sem DDD.</span></div>
+  <div class="cartao"><label for="tel2">Telefone (depois)</label><input id="tel2" value="91111-1111"></div>
+  <p class="nota">As correções só valem quando o processo é reenviado. Esta tela não tem "Salvar". O CPF não pode ser alterado em cliente Ativo.</p>
+  <div class="acoes"><button class="b" type="button" id="reenviar">Enviar para Backoffice</button>
+  <button class="b perigo" type="button" id="descartar2">Descartar</button>
+  <button class="b perigo" type="button" id="cancelar-dev">Pedir cancelamento</button>
+  <button class="b sec" type="button" id="sair-ped">Sair da tela</button></div>
+</section>
+
+<!-- S10 Processo com pedido (Rascunho) -->
+<section class="tela" id="pedido-rasc" data-titulo="Pedido em rascunho" aria-labelledby="t-pr">
+  <h1 id="t-pr">Processo com pedido</h1>
+  <p>Pedido: <b id="pr-tipo">Alteração</b> · <span class="etq">Rascunho</span></p>
+  <div id="pr-ok" class="faixa ok" role="note" hidden><span class="ic" aria-hidden="true">✔</span>Rascunho salvo.</div>
+  <div class="cartao" id="pr-campos"><label for="tel3">Telefone (depois)</label><input id="tel3" value="(11) 90000-0000"></div>
+  <p class="nota" id="pr-nota"></p>
+  <div class="acoes"><button class="b sec" type="button" id="pr-salvar">Salvar</button>
+  <button class="b" type="button" id="pr-enviar">Enviar para Backoffice</button>
+  <button class="b perigo" type="button" id="pr-desc">Descartar</button></div>
+</section>
+</main>
+
+<!-- Diálogos -->
+<dialog id="d-motivo" aria-labelledby="d-motivo-t">
+  <h2 id="d-motivo-t" style="margin-top:0">Motivo</h2>
+  <label for="motivo">Motivo *</label><textarea id="motivo" aria-required="true" aria-describedby="motivo-e"></textarea>
+  <div class="erro" id="motivo-e" role="alert" hidden>O motivo é obrigatório.</div>
+  <div class="acoes"><button class="b" type="button" id="m-ok">Confirmar</button><button class="b sec" type="button" id="m-no">Cancelar</button></div>
+</dialog>
+<dialog id="d-sessao" aria-labelledby="d-sessao-t">
+  <h2 id="d-sessao-t" style="margin-top:0">Sua sessão vai terminar</h2>
+  <p>Faltam <b id="tempo">2:00</b> para a sessão terminar por inatividade. Há dados não salvos.</p>
+  <div class="acoes"><button class="b" type="button" id="s-continuar">Continuar conectado</button><button class="b sec" type="button" id="s-sair">Sair agora</button></div>
+</dialog>
+<dialog id="d-sair" aria-labelledby="d-sair-t">
+  <h2 id="d-sair-t" style="margin-top:0">Sair sem reenviar?</h2>
+  <p>As correções não serão salvas. O processo continua devolvido com os dados anteriores.</p>
+  <div class="acoes"><button class="b" type="button" id="x-ficar">Ficar e reenviar</button><button class="b sec" type="button" id="x-sair">Sair sem salvar</button></div>
+</dialog>
+<dialog id="d-desc" aria-labelledby="d-desc-t">
+  <h2 id="d-desc-t" style="margin-top:0">Descartar este processo?</h2>
+  <p>O processo termina em Alterações Descartadas e nada é publicado. O histórico fica guardado.</p>
+  <div class="acoes"><button class="b sec" type="button" id="dd-no">Cancelar</button><button class="b perigo" type="button" id="dd-ok">Descartar</button></div>
+</dialog>
+<dialog id="d-real" aria-labelledby="d-real-t">
+  <h2 id="d-real-t" style="margin-top:0">Cadastro realizado</h2>
+  <p>O processo foi enviado ao Backoffice.</p>
+  <div class="acoes"><button class="b" type="button" id="r-status">Consultar status</button><button class="b sec" type="button" id="r-fechar">Fechar</button></div>
+</dialog>
+<dialog id="d-canc" aria-labelledby="d-canc-t">
+  <h2 id="d-canc-t" style="margin-top:0">Pedir cancelamento?</h2>
+  <p>O processo devolvido (Id 2) será descartado e abriremos um pedido de cancelamento em Rascunho. O que foi corrigido neste processo não será enviado.</p>
+  <div class="acoes"><button class="b sec" type="button" id="c-no">Cancelar</button><button class="b" type="button" id="c-ok">Continuar</button></div>
+</dialog>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var perfil = 'cad', abertoDe = null, destinoMotivo = null, pedidoTipo = null;
+
+  var CLIENTES = {
+    '11122233344': { nome: 'Ana Souza', cpf: '111.222.333-44', status: 'Novo', aberto: 'Rascunho', proc: 1, tela: 'cadastro' },
+    '55566677788': { nome: 'Rui Lima', cpf: '555.666.777-88', status: 'Ativo', aberto: 'Enviado para Backoffice', proc: 4, tela: 'dados' },
+    '33344455566': { nome: 'Lia Matos', cpf: '333.444.555-66', status: 'Ativo', aberto: null, proc: 3, ultimo: 'Aceito e enviado para processamento', tela: 'dados' },
+    '22233344455': { nome: 'Eva Costa', cpf: '222.333.444-55', status: 'Ativo', aberto: 'Devolvido para correção', proc: 2, tela: 'pedido' },
+    '44455566677': { nome: 'Gil Nunes', cpf: '444.555.666-77', status: 'Cancelado', aberto: null, proc: 2, ultimo: 'Aceito e enviado para processamento', tela: 'dados' }
+  };
+
+  function anunciar(txt) { $('vivo').textContent = ''; setTimeout(function () { $('vivo').textContent = txt; }, 50); }
+  function ir(nome) {
+    var id = nome === 'esqueci' ? 'esqueci-tela' : nome;
+    document.querySelectorAll('.tela').forEach(function (t) { t.classList.remove('ativa'); });
+    var tela = $(id); tela.classList.add('ativa');
+    document.title = tela.dataset.titulo + ' — Sistema de Cadastro de Clientes';
+    document.querySelectorAll('#menu button').forEach(function (b) { if (b.dataset.ir === nome) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    var foco = nome === 'login' ? $('u') : nome === 'esqueci' ? $('em') : nome === 'consulta' ? $('cpf-c') : nome === 'cadastro' ? $('nome') : tela.querySelector('h1');
+    if (foco) { if (foco.tagName === 'H1') foco.setAttribute('tabindex', '-1'); foco.focus(); }
+  }
+  function aplicarPerfil() {
+    perfil = $('perfil').value;
+    $('menu-lista').hidden = perfil === 'cad';
+  }
+  function abrir(d, origem) { abertoDe = origem || document.activeElement; d.showModal(); }
+  function fechar(d) { d.close(); if (abertoDe) abertoDe.focus(); }
+  function faixa(id, txt) { var f = $(id); f.hidden = false; anunciar(txt || f.textContent); }
+
+  // Navegação geral
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-ir]');
+    if (el) { e.preventDefault(); ir(el.dataset.ir); return; }
+    var m = e.target.closest('[data-motivo]');
+    if (m) { destinoMotivo = m.dataset.destino || null; abrirMotivo(m.dataset.motivo, m); return; }
+    var ab = e.target.closest('[data-abrir]');
+    if (ab) { abrirCliente(ab.dataset.abrir); return; }
+    var pd = e.target.closest('[data-pedido]');
+    if (pd) { pedidoTipo = pd.dataset.pedido; var t = pedidoTipo === 'alteracao' ? 'Pedir alteração' : pedidoTipo === 'cancelamento' ? 'Pedir cancelamento' : 'Pedir reabertura'; destinoMotivo = 'pedido-rasc'; abrirMotivo(t, pd); return; }
+    var an = e.target.closest('[data-analisar]');
+    if (an) { $('an-por').textContent = an.dataset.analisar; var bloq = perfil === 'dual' && an.dataset.analisar === 'Ana'; $('an-bloq').hidden = !bloq; ['aceitar', 'devolver'].forEach(function (id) { $(id).setAttribute('aria-disabled', bloq ? 'true' : 'false'); }); $('an-erro').hidden = true; ir('analise'); }
+  });
+  function abrirMotivo(titulo, origem) { $('d-motivo-t').textContent = titulo; $('motivo').value = ''; $('motivo-e').hidden = true; $('motivo').removeAttribute('aria-invalid'); abrir($('d-motivo'), origem); setTimeout(function () { $('motivo').focus(); }, 0); }
+  $('m-ok').addEventListener('click', function () {
+    if (!$('motivo').value.trim()) { $('motivo-e').hidden = false; $('motivo').setAttribute('aria-invalid', 'true'); $('motivo').focus(); return; }
+    $('d-motivo').close();
+    if (destinoMotivo === 'pedido-rasc') { abrirPedidoRascunho(pedidoTipo); }
+    else if (destinoMotivo) { ir(destinoMotivo); anunciar('Processo devolvido.'); }
+  });
+  $('m-no').addEventListener('click', function () { fechar($('d-motivo')); });
+
+  function abrirCliente(cpf) {
+    var c = CLIENTES[cpf]; if (!c) return;
+    if (c.tela === 'cadastro') { abrirRascunho(); return; }
+    if (c.tela === 'pedido') { ir('pedido'); return; }
+    preencherDados(c); ir('dados');
+  }
+  function abrirRascunho() {
+    var leitura = perfil === 'bo';
+    $('cad-leitura').hidden = !leitura; $('cad-acoes').hidden = leitura; $('cad-campos').disabled = leitura;
+    $('nome').value = 'Ana Souza'; ir('cadastro');
+  }
+  function preencherDados(c) {
+    var cls = c.status === 'Ativo' ? 'ativo' : 'cancelado';
+    $('d-cab').innerHTML = 'Cliente Id 7 &nbsp; <span class="etq ' + cls + '">' + c.status + '</span> &nbsp; CPF ' + c.cpf;
+    $('d-lista').innerHTML = '<dt><b>Nome</b></dt><dd>' + c.nome + '</dd><dt><b>E-mail</b></dt><dd>' + c.nome.split(' ')[0].toLowerCase() + '@exemplo.com</dd><dt><b>Telefone</b></dt><dd>(11) 90000-0000</dd><dt><b>Endereço</b></dt><dd>Rua A, 100, Centro, São Paulo, SP, 01000-000</dd>';
+    $('d-proc').textContent = 'Último processo: ' + c.proc + ' · ' + (c.aberto || c.ultimo);
+    var cad = perfil !== 'bo', livre = !c.aberto;
+    $('d-pedidos').hidden = !(cad && livre);
+    $('p-alt').hidden = !(c.status === 'Ativo'); $('p-can').hidden = !(c.status === 'Ativo'); $('p-reab').hidden = !(c.status === 'Cancelado');
+  }
+
+  // Pedido em Rascunho (S10)
+  function abrirPedidoRascunho(tipo) {
+    var nome = tipo === 'alteracao' ? 'Alteração' : tipo === 'cancelamento' ? 'Cancelamento' : 'Reabertura';
+    $('pr-tipo').textContent = nome; $('pr-ok').hidden = true;
+    var sem = tipo === 'cancelamento';
+    $('pr-campos').hidden = sem; $('pr-salvar').hidden = sem;
+    $('pr-nota').textContent = sem ? 'Cancelamento: nada para editar além do motivo, já guardado ao pedir. Status atual: Ativo. Status pedido: Cancelado.' : tipo === 'reabertura' ? 'Todos os campos são editáveis, exceto o CPF. Status atual: Cancelado. Status pedido: Ativo.' : 'Os campos pedidos são editáveis, exceto o CPF.';
+    ir('pedido-rasc');
+  }
+  $('pr-salvar').addEventListener('click', function () { $('pr-ok').hidden = false; anunciar('Rascunho salvo.'); });
+  $('pr-enviar').addEventListener('click', function () { abrir($('d-real'), $('pr-enviar')); });
+  $('pr-desc').addEventListener('click', function () { abrir($('d-desc'), $('pr-desc')); });
+
+  // Login e conta
+  $('esqueci').addEventListener('click', function (e) { e.preventDefault(); ir('esqueci'); });
+  $('enviar-link').addEventListener('click', function () { anunciar('Se o e-mail pertence a uma conta ativa, enviamos um link. Ele vale por 1 hora.'); var p = $('esq-msg'); if (!p) { p = document.createElement('div'); p.id = 'esq-msg'; p.className = 'faixa ok'; p.style.marginTop = '16px'; p.innerHTML = '<span class="ic" aria-hidden="true">✔</span>Se o e-mail pertence a uma conta ativa, enviamos um link. Ele vale por 1 hora.'; $('esqueci-tela').querySelector('.cartao').appendChild(p); } });
+  function mostrarErroLogin(txt) { $('login-erro-txt').textContent = txt; $('login-erro').hidden = false; }
+  $('entrar').addEventListener('click', function () {
+    if ($('s').value !== 'senha123') { mostrarErroLogin('Usuário ou senha inválidos.'); $('u').focus(); return; }
+    $('login-erro').hidden = true; $('topo').hidden = false; $('menu').hidden = false; aplicarPerfil(); ir('status');
+  });
+  $('perfil').addEventListener('change', function () { aplicarPerfil(); ir('status'); });
+  function sairDoSistema(msg) { $('topo').hidden = true; $('menu').hidden = true; if (msg) mostrarErroLogin(msg); ir('login'); }
+  $('sair').addEventListener('click', function () { sairDoSistema(); });
+
+  // CPF e busca
+  function cpfValido(v) {
+    var d = v.replace(/\D/g, ''); if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false;
+    for (var t = 9; t < 11; t++) { var s = 0; for (var i = 0; i < t; i++) s += d[i] * (t + 1 - i); var r = (s * 10) % 11 % 10; if (r !== +d[t]) return false; }
+    return true;
+  }
+  function cpfAceito(v) { var d = v.replace(/\D/g, ''); return !!CLIENTES[d] || cpfValido(v); }
+  $('buscar').addEventListener('click', function () { var v = $('busca').value; var erro = !!v && !cpfAceito(v); $('busca-erro').hidden = !erro; $('busca').setAttribute('aria-invalid', erro); });
+  $('consultar').addEventListener('click', function () {
+    var v = $('cpf-c').value.replace(/\D/g, ''), r = $('resultado'), cad = perfil !== 'bo', c = CLIENTES[v];
+    var html;
+    if (!c && !cpfValido(v)) html = '<div class="faixa erro-f" role="alert"><span class="ic" aria-hidden="true">✖</span>CPF inválido. A consulta não foi feita.</div>';
+    else if (!c) html = '<div class="faixa ok" role="status"><span class="ic" aria-hidden="true">✔</span>Sem cadastro.</div>' + (cad ? '<button class="b" type="button" id="iniciar">Iniciar cadastro</button>' : '');
+    else if (c.aberto) {
+      html = '<div class="faixa atencao" role="status"><span class="ic" aria-hidden="true">⚠</span>Cadastro já iniciado. Cliente ' + c.status + ' · processo ' + c.aberto + '.</div>';
+      html += '<button class="b sec" type="button" data-abrir="' + v + '">' + (c.tela === 'dados' ? 'Ver dados' : 'Abrir processo') + '</button>';
+    } else {
+      html = '<div class="faixa atencao" role="status"><span class="ic" aria-hidden="true">⚠</span>' + (c.status === 'Cancelado' ? 'Existe um cadastro cancelado.' : 'Cadastro já iniciado. Cliente Ativo.') + '</div>';
+      html += '<button class="b sec" type="button" data-abrir="' + v + '">Ver dados</button>';
+      if (cad && c.status === 'Ativo') html += ' <button class="b sec" type="button" data-pedido="alteracao">Pedir alteração</button> <button class="b perigo" type="button" data-pedido="cancelamento">Pedir cancelamento</button>';
+      if (cad && c.status === 'Cancelado') html += ' <button class="b sec" type="button" data-pedido="reabertura">Reabrir cadastro</button>';
+    }
+    r.innerHTML = html; anunciar(r.textContent);
+    var ini = $('iniciar'); if (ini) ini.addEventListener('click', function () { $('cad-leitura').hidden = true; $('cad-acoes').hidden = false; $('cad-campos').disabled = false; $('nome').value = ''; ir('cadastro'); });
+  });
+
+  // Ordenação de tabelas (S02 e S07)
+  document.querySelectorAll('table.ord').forEach(function (tab) {
+    tab.querySelector('thead').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ord]'); if (!b) return;
+      var col = +b.dataset.ord, th = b.parentNode, asc = th.getAttribute('aria-sort') !== 'ascending';
+      var tb = tab.querySelector('tbody'), linhas = Array.prototype.slice.call(tb.rows);
+      linhas.sort(function (a, c) { return (asc ? 1 : -1) * a.cells[col].textContent.localeCompare(c.cells[col].textContent, 'pt-BR', { numeric: true }); });
+      linhas.forEach(function (l) { tb.appendChild(l); });
+      tab.querySelectorAll('th').forEach(function (h) { if (h.hasAttribute('aria-sort')) h.setAttribute('aria-sort', 'none'); var s = h.querySelector('.seta'); if (s) s.textContent = ''; });
+      th.setAttribute('aria-sort', asc ? 'ascending' : 'descending'); b.querySelector('.seta').textContent = asc ? ' ▲' : ' ▼';
+      anunciar('Ordenado por ' + b.firstChild.textContent + ', ' + (asc ? 'crescente' : 'decrescente') + '.');
+    });
+  });
+
+  // Cadastro (S04)
+  function validar() {
+    var nomeOk = !!$('nome').value, mail = $('mail').value, mOk = !mail || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail);
+    $('nome-e').hidden = nomeOk; $('nome').setAttribute('aria-invalid', String(!nomeOk));
+    $('mail-e').hidden = mOk; $('mail').setAttribute('aria-invalid', String(!mOk));
+    var ok = nomeOk && mOk; $('cad-resumo').hidden = ok; if (!ok) { anunciar('Corrija os campos marcados.'); (!nomeOk ? $('nome') : $('mail')).focus(); }
+    return ok;
+  }
+  $('salvar').addEventListener('click', function () { if (validar()) anunciar('Rascunho salvo.'); });
+  $('enviar').addEventListener('click', function () { if (validar()) abrir($('d-real'), $('enviar')); });
+  $('descartar').addEventListener('click', function () { abrir($('d-desc'), $('descartar')); });
+  $('verificar').addEventListener('click', function () { $('cpf-msg').textContent = !$('cpf').value ? 'Informe o CPF novo.' : cpfAceito($('cpf').value) ? 'CPF conferido: sem cadastro. A troca é aceita.' : 'CPF inválido.'; });
+  $('descartar2').addEventListener('click', function () { abrir($('d-desc'), $('descartar2')); });
+  $('dd-no').addEventListener('click', function () { fechar($('d-desc')); });
+  $('dd-ok').addEventListener('click', function () { $('d-desc').close(); ir('status'); anunciar('Processo descartado.'); });
+  $('r-fechar').addEventListener('click', function () { fechar($('d-real')); });
+  $('r-status').addEventListener('click', function () { $('d-real').close(); ir('status'); });
+
+  // Análise (S08)
+  $('aceitar').addEventListener('click', function () {
+    if ($('aceitar').getAttribute('aria-disabled') === 'true') { anunciar('Você enviou este processo e não pode decidi-lo.'); return; }
+    if ($('falha').checked) { $('an-erro').hidden = false; anunciar('Não foi possível publicar. O processo continua em Enviado para Backoffice. Aceite novamente.'); }
+    else { $('an-erro').hidden = true; ir('lista'); anunciar('Processo aceito e publicado.'); }
+  });
+  $('devolver').addEventListener('click', function (e) { if ($('devolver').getAttribute('aria-disabled') === 'true') { e.stopImmediatePropagation(); anunciar('Você enviou este processo e não pode decidi-lo.'); } }, true);
+
+  // Devolvido (S10)
+  $('sair-ped').addEventListener('click', function () { abrir($('d-sair'), $('sair-ped')); });
+  $('x-ficar').addEventListener('click', function () { fechar($('d-sair')); });
+  $('x-sair').addEventListener('click', function () { $('d-sair').close(); ir('status'); });
+  $('reenviar').addEventListener('click', function () { abrir($('d-real'), $('reenviar')); });
+  $('cancelar-dev').addEventListener('click', function () { abrir($('d-canc'), $('cancelar-dev')); $('c-no').focus(); });
+  $('c-no').addEventListener('click', function () { fechar($('d-canc')); });
+  $('c-ok').addEventListener('click', function () { $('d-canc').close(); pedidoTipo = 'cancelamento'; destinoMotivo = 'pedido-rasc'; abrirMotivo('Pedir cancelamento', $('cancelar-dev')); });
+
+  // Aviso de sessão (demonstração: abre 20 s depois de digitar no cadastro)
+  var cont, segundos, tAviso;
+  function contagem() {
+    clearInterval(cont); segundos = 120; $('tempo').textContent = '2:00';
+    cont = setInterval(function () {
+      segundos--; var m = Math.floor(segundos / 60), s = ('0' + (segundos % 60)).slice(-2); $('tempo').textContent = m + ':' + s;
+      if (segundos % 30 === 0 || segundos <= 10) anunciar('Faltam ' + m + ' minutos e ' + s + ' segundos.');
+      if (segundos <= 0) { clearInterval(cont); $('d-sessao').close(); sairDoSistema('Sua sessão terminou por inatividade. Entre de novo.'); }
+    }, 1000);
+  }
+  $('cadastro').addEventListener('input', function () { clearTimeout(tAviso); tAviso = setTimeout(function () { if ($('cadastro').classList.contains('ativa') && !$('d-sessao').open) { abrir($('d-sessao'), document.activeElement); $('s-continuar').focus(); contagem(); } }, 20000); });
+  $('s-continuar').addEventListener('click', function () { clearInterval(cont); fechar($('d-sessao')); });
+  $('s-sair').addEventListener('click', function () { clearInterval(cont); $('d-sessao').close(); sairDoSistema(); });
+  ['d-motivo', 'd-desc', 'd-sair', 'd-real', 'd-canc'].forEach(function (id) { $(id).addEventListener('cancel', function () { if (abertoDe) abertoDe.focus(); }); });
+  $('d-sessao').addEventListener('cancel', function (e) { e.preventDefault(); });
+})();
+</script>
+</body>
+</html>

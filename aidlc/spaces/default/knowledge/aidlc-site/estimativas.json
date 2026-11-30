@@ -1,0 +1,7 @@
+{
+  "_leia": "Estimativas de trabalho do Gantt. São SUPOSIÇÕES minhas, não vêm dos requisitos: confirme ou ajuste. Cada unidade é uma passagem completa de Construção (desenho, código, testes e aprovações humanas), executada em série pelo agente de desenvolvimento. Edite este arquivo e rode generate.mjs.",
+  "semanasPorPorte": { "S": 1, "M": 2, "L": 3, "XL": 4 },
+  "inicio": "2026-12-07",
+  "congelamento": { "de": "2026-12-01", "ate": "2027-01-10", "motivo": "congelamento de fim de ano: só correção urgente aprovada pode ser publicada (team.md, Deployment)" },
+  "prazoSemanas": 13
+}

@@ -12,7 +12,7 @@ C. Grande: mais de 200 usuários ou mais de 500 cadastros por dia
 D. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q2. [Negócio] Em que horários o sistema precisa estar disponível?
 
@@ -24,7 +24,7 @@ C. Todos os dias, 24 horas, sem paradas planejadas
 D. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q3. [Negócio] Que tempo de resposta é aceitável nas telas?
 
@@ -36,7 +36,7 @@ C. Sem exigência de tempo no MVP
 D. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q4. [Arquitetura] A mesma mensagem pode chegar duas vezes às outras áreas?
 
@@ -47,7 +47,7 @@ B. Não pode: o sistema precisa garantir uma única publicação por aceite
 C. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q5. [Segurança] Como as contas dos colaboradores chegam ao sistema?
 
@@ -58,7 +58,7 @@ B. As contas vêm de um cadastro de colaboradores da empresa, por uma integraç�
 C. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q6. [Segurança] Depois de quanto tempo parado o sistema encerra a sessão?
 
@@ -70,7 +70,7 @@ C. 60 minutos sem uso
 D. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q7. [Conformidade] O que fazer com o CPF e os dados pessoais, já que a LGPD vale e o PRD não mascara nem define prazo de guarda?
 
@@ -82,7 +82,7 @@ C. Mascarar o CPF e os dados de contato nas listas e na tela de status, mostrand
 D. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q8. [Operação] Como o time deve ser avisado quando algo falhar em produção?
 
@@ -93,4 +93,22 @@ B. Só o registro técnico dos erros, consultado quando alguém reclamar
 C. Not yet defined
 X. Other (please specify)
 
-[Answer]:
+[Answer]: A
+
+## Consolidated Summary Confirmation
+
+- Q1: uso pequeno, até 20 usuários e até 50 cadastros por dia
+- Q2: disponibilidade em horário comercial, com parada permitida fora dele
+- Q3: telas respondem em até 2 segundos em 95% das ações
+- Q4: a mesma mensagem pode chegar duas vezes; cada mensagem traz o Id Processo e as áreas ignoram a repetição
+- Q5: a equipe técnica carrega contas e perfis fora do sistema, por procedimento combinado
+- Q6: a sessão encerra após 15 minutos sem uso
+- Q7: manter como o PRD diz no MVP e registrar a análise da LGPD como pendência para etapa posterior
+- Q8: registro técnico dos erros e alerta quando a publicação no tópico falhar
+
+Does this all look correct before I generate the requirements artifact?
+
+- Looks correct
+- Request changes
+
+[Answer]: Looks correct

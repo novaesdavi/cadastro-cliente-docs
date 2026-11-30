@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel AI-DLC</title>
+<style>
+:root{
+  --bg:#f4f6f9;--panel:#fff;--ink:#0b1f33;--muted:#5b6776;--line:#d9dfe7;--brand:#106ebe;--brand-ink:#fff;--mint:#0ffcbe;
+  --ok:#0e8a5f;--warn:#8a5a00;--warn-bg:#fff4d6;--bad:#b3261e;--info-bg:#e8f1fb;--code:#eef1f5;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1621;--panel:#16212f;--ink:#e6edf5;--muted:#9fb0c3;--line:#2a3a4d;--brand:#5ab0f2;--brand-ink:#08131f;--mint:#0ffcbe;
+  --ok:#4fd1a1;--warn:#f0c36b;--warn-bg:#3a2e12;--bad:#ff8a80;--info-bg:#17304a;--code:#1d2b3c;}}
+:root[data-theme="dark"]{--bg:#0e1621;--panel:#16212f;--ink:#e6edf5;--muted:#9fb0c3;--line:#2a3a4d;--brand:#5ab0f2;--brand-ink:#08131f;--mint:#0ffcbe;--ok:#4fd1a1;--warn:#f0c36b;--warn-bg:#3a2e12;--bad:#ff8a80;--info-bg:#17304a;--code:#1d2b3c}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--brand)}
+header.top{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header.top h1{font-size:18px;margin:0}
+header.top .meta{color:var(--muted);font-size:13px}
+.layout{display:flex;min-height:calc(100vh - 56px)}
+nav.side{width:210px;flex:none;padding:14px;border-right:1px solid var(--line);background:var(--panel);position:sticky;top:56px;align-self:flex-start;height:calc(100vh - 56px);overflow:auto}
+nav.side a{display:block;padding:8px 10px;border-radius:6px;color:var(--ink);text-decoration:none;margin-bottom:2px}
+nav.side a:hover{background:var(--info-bg)}
+nav.side a.on{background:var(--brand);color:var(--brand-ink);font-weight:600}
+nav.side .sep{margin:12px 8px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+main{flex:1;min-width:0;padding:22px 26px 60px;max-width:1280px}
+h2{margin:0 0 12px;font-size:22px}h3{margin:22px 0 8px;font-size:17px}
+.lead{color:var(--muted);margin:0 0 18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.badge{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--code);color:var(--ink);white-space:nowrap}
+.b-done{background:var(--ok);color:#fff;border-color:var(--ok)}
+.b-now{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.b-gate{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.b-skip{opacity:.65}
+.b-must{background:var(--bad);color:#fff;border-color:var(--bad)}.b-should{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}.b-could{background:var(--info-bg)}
+.progress{height:12px;background:var(--code);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--mint))}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--code)}
+pre,code{background:var(--code);border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+code{padding:1px 5px}pre{padding:10px;overflow:auto}pre code{padding:0;background:none}
+.md h1{font-size:22px}.md h2{font-size:19px;margin-top:22px}.md h3{font-size:16px}
+.md{overflow-wrap:anywhere}.md img{max-width:100%}
+.mermaid{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;overflow:auto;text-align:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tabs button,.btn{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tabs button.on,.btn.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+input[type=search],select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+details.card>summary{cursor:pointer;font-weight:600}
+.stage{cursor:pointer;text-decoration:none;color:inherit;display:block}
+.stage:hover{border-color:var(--brand)}
+.stage h4{margin:0 0 4px;font-size:15px}.stage small{color:var(--muted)}
+.phase{margin:22px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.method{display:inline-block;min-width:58px;text-align:center;border-radius:5px;padding:1px 6px;color:#fff;font-weight:700;font-size:12px;margin-right:6px}
+.m-get{background:#2b7de9}.m-post{background:#0e8a5f}.m-put{background:#c7791b}.m-delete{background:#b3261e}.m-patch{background:#7a4fc2}
+.gantt{position:relative;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.g-row{display:flex;align-items:center;min-height:30px;border-bottom:1px dashed var(--line)}
+.g-label{width:260px;flex:none;padding:3px 8px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-track{position:relative;flex:1;height:24px;min-width:520px;background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:var(--cell) 100%}
+.g-bar{position:absolute;top:3px;height:18px;border-radius:5px;color:#fff;font-size:11px;padding:0 6px;line-height:18px;overflow:hidden;white-space:nowrap}
+.g-bolt{background:var(--brand);color:var(--brand-ink)}.g-unit{background:#0e8a5f}.g-skel{background:#c7791b}
+.g-stories{padding:4px 8px 8px 268px;display:flex;gap:5px;flex-wrap:wrap}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;background:var(--code);cursor:default}
+.note{background:var(--info-bg);border-left:4px solid var(--brand);padding:8px 12px;border-radius:6px;margin:10px 0;font-size:14px}
+.warn{background:var(--warn-bg);border-left-color:var(--warn)}
+.empty{color:var(--muted);font-style:italic}
+.matrix td,.matrix th{text-align:center}.matrix td:first-child,.matrix th:first-child{text-align:left}
+@media (max-width:820px){.layout{display:block}nav.side{position:static;width:auto;height:auto;display:flex;flex-wrap:wrap;gap:4px;border-right:0;border-bottom:1px solid var(--line)}nav.side .sep{display:none}main{padding:16px}.g-label{width:150px}.g-stories{padding-left:158px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1 id="title">Painel AI-DLC</h1><div class="meta" id="meta"></div></div>
+  <div class="meta"><button class="btn" id="theme" title="Alternar tema">Tema</button></div>
+</header>
+<div class="layout">
+  <nav class="side" id="nav"></nav>
+  <main id="main"><p class="empty">Carregando…</p></main>
+</div>
+
+<script src="vendor/marked.min.js"></script>
+<script src="vendor/js-yaml.min.js"></script>
+<script src="vendor/mermaid.min.js"></script>
+<script>window.AIDLC = /*__AIDLC_DATA__*/null;</script>
+<script>
+'use strict';
+const D = window.AIDLC;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const file = (suffix) => { const k = Object.keys(D.files).find((p) => p.endsWith(suffix)); return k ? D.files[k] : null; };
+const section = (text, head) => {
+  if (!text) return '';
+  const re = new RegExp('^## ' + head.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '.*$', 'm');
+  const m = re.exec(text); if (!m) return '';
+  const rest = text.slice(m.index + m[0].length);
+  const next = rest.search(/^## /m);
+  return (next < 0 ? rest : rest.slice(0, next)).trim();
+};
+const yamlBlocks = (text) => [...(text || '').matchAll(/```yaml\n([\s\S]*?)```/g)].map((m) => m[1]);
+const yload = (t) => { try { return jsyaml.load(t); } catch (e) { return null; } };
+const tableRows = (text) => (text || '').split(/\r?\n/).filter((l) => /^\|/.test(l) && !/^\|[\s:|-]+\|?$/.test(l)).map((l) => l.replace(/^\||\|$/g, '').split('|').map((c) => c.trim()));
+
+const PT = {
+  'workspace-scaffold':'Estrutura do projeto','workspace-detection':'Leitura do projeto','state-init':'Estado inicial','intent-capture':'Captura da intenção','market-research':'Pesquisa de mercado','feasibility':'Viabilidade','scope-definition':'Definição do escopo','team-formation':'Formação da equipe','rough-mockups':'Protótipos iniciais','approval-handoff':'Aprovação e passagem','reverse-engineering':'Engenharia reversa','practices-discovery':'Práticas do time','requirements-analysis':'Requisitos','user-stories':'Histórias de usuário','refined-mockups':'Mockups refinados','domain-design':'Desenho de domínio','units-generation':'Unidades de trabalho','contract-design':'Contratos','delivery-planning':'Plano de entrega','functional-design':'Desenho funcional','nfr-requirements':'Requisitos não funcionais','nfr-design':'Desenho não funcional','infrastructure-design':'Desenho de infraestrutura','code-generation':'Geração de código','build-and-test':'Build e testes','ci-pipeline':'Pipeline de CI','deployment-pipeline':'Pipeline de publicação','environment-provisioning':'Ambientes','deployment-execution':'Publicação','observability-setup':'Observabilidade','incident-response':'Resposta a incidentes','performance-validation':'Validação de desempenho','feedback-optimization':'Feedback e otimização'
+};
+const PHASE = {initialization:'Inicialização', ideation:'Ideação', inception:'Concepção', construction:'Construção', operation:'Operação'};
+const stageName = (s) => PT[s] || s;
+const stStatus = (s) => s.exec === 'SKIP' && s.mark !== 'x' ? 'skip' : ({x:'done','-':'now','?':'gate',R:'gate',S:'skip'}[s.mark] || 'todo');
+const stLabel = {done:'Concluída', now:'Em andamento', gate:'Aguardando aprovação', skip:'Não se aplica', todo:'Pendente'};
+const stCls = {done:'b-done', now:'b-now', gate:'b-gate', skip:'b-skip', todo:''};
+
+// ---- dados derivados -------------------------------------------------------
+const stories = (() => {
+  const text = file('user-stories/stories.md') || '';
+  const groupNames = {};
+  for (const r of tableRows(text)) { const m = /^(\d+)\.\s*(.+)$/.exec(r[0] || ''); if (m) groupNames[m[1]] = m[2]; }
+  const parts = text.split(/^### (US\d+\.\d+) — (.*)$/m);
+  const out = [];
+  for (let i = 1; i < parts.length; i += 3) {
+    const id = parts[i], title = parts[i + 1];
+    let body = parts[i + 2] || '';
+    const cut = body.search(/^## /m); if (cut >= 0) body = body.slice(0, cut);
+    const pr = /\*\*Prioridade:\*\*\s*([^.]*?)\./.exec(body);
+    const priority = pr ? pr[1].trim() : '';
+    const group = id.slice(2).split('.')[0];
+    out.push({ id, title, body: body.trim(), priority, group, groupName: groupNames[group] || 'Grupo ' + group });
+  }
+  return out;
+})();
+const storyUnit = (() => {
+  const map = {};
+  for (const r of tableRows(file('units-generation/unit-of-work-story-map.md'))) if (/^US\d+\.\d+$/.test(r[0] || '')) map[r[0]] = (r[1] || '').split(';').map((x) => x.trim()).filter(Boolean);
+  return map;
+})();
+const units = (() => {
+  const dep = file('units-generation/unit-of-work-dependency.md') || '';
+  const y = yamlBlocks(dep).map(yload).find((o) => o && o.units);
+  const info = {};
+  for (const r of tableRows(file('units-generation/unit-of-work.md'))) if (/^U\d+$/.test(r[0] || '') && /^u\d/.test(r[1] || '')) info[r[1]] = { id: r[0], title: r[2], kind: r[3], size: r[4] };
+  return (y ? y.units : []).map((u) => ({ name: u.name, deps: u.depends_on || [], kind: u.kind, ...(info[u.name] || {}), id: (info[u.name] || {}).id || u.name.match(/^u(\d+)/)?.[0].toUpperCase() }));
+})();
+const catalog = (() => { const y = yamlBlocks(file('domain-design/components.md') || '').map(yload).find((o) => o && o.components); return y ? y.components : []; })();
+const openapi = (() => { const c = file('contract-design/contract-summary.md') || ''; return yamlBlocks(c).map(yload).find((o) => o && o.openapi) || null; })();
+const asyncapi = (() => { const c = file('contract-design/contract-summary.md') || ''; return yamlBlocks(c).map(yload).find((o) => o && o.asyncapi) || null; })();
+const boltPlan = (() => { const t = file('delivery-planning/bolt-plan.md'); if (!t) return null; return yamlBlocks(t).map(yload).find((o) => o && o.bolts) || null; })();
+
+// ---- renderização de markdown e diagramas ------------------------------------
+let mid = 0;
+function md(text) {
+  const html = marked.parse(text || '', { gfm: true, breaks: false });
+  const box = document.createElement('div'); box.className = 'md'; box.innerHTML = html;
+  box.querySelectorAll('pre > code.language-mermaid').forEach((c) => { const d = document.createElement('div'); d.className = 'mermaid'; d.textContent = c.textContent; c.parentElement.replaceWith(d); });
+  return box;
+}
+function diagram(src) { const d = document.createElement('div'); d.className = 'mermaid'; d.textContent = src; return d; }
+async function runMermaid(root) {
+  const nodes = [...root.querySelectorAll('.mermaid')].filter((n) => !n.dataset.processed);
+  if (!nodes.length) return;
+  try { await mermaid.run({ nodes }); } catch (e) { nodes.forEach((n) => { if (!n.dataset.processed) { n.innerHTML = '<div class="note warn">Não foi possível desenhar este diagrama.</div><pre>' + esc(n.textContent) + '</pre>'; } }); }
+}
+const h = (html) => { const t = document.createElement('div'); t.innerHTML = html; return t.firstElementChild || t; };
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+// ---- páginas ------------------------------------------------------------------
+const pages = {};
+
+pages.visao = () => {
+  const root = el('div');
+  const exec = D.state.stages.filter((s) => s.exec === 'EXECUTE');
+  const done = exec.filter((s) => s.mark === 'x').length;
+  const pct = exec.length ? Math.round((done / exec.length) * 100) : 0;
+  root.append(el('h2', null, 'Visão geral'));
+  const sum = el('div', 'card');
+  sum.innerHTML = `<div><b>${esc(D.state.project)}</b></div><div class="meta" style="color:var(--muted)">Escopo ${esc(D.state.scope)} · profundidade ${esc(D.state.depth)} · início ${esc((D.state.startDate || '').slice(0, 10))}</div>
+  <div class="progress"><i style="width:${pct}%"></i></div><div><b>${done}</b> de <b>${exec.length}</b> etapas concluídas (${pct}%)${D.state.inProgress ? ' · em andamento: <b>' + esc(stageName(D.state.inProgress)) + '</b>' : ''}</div>`;
+  root.append(sum);
+  const kpi = el('div', 'grid');
+  const k = (n, t) => `<div class="card"><div style="font-size:26px;font-weight:700">${n}</div><div style="color:var(--muted)">${t}</div></div>`;
+  kpi.innerHTML = k(stories.length, 'histórias de usuário') + k(units.length, 'unidades de trabalho') + k(catalog.length, 'componentes') + k(openapi ? Object.values(openapi.paths).reduce((a, p) => a + Object.keys(p).filter((m) => ['get','post','put','delete','patch'].includes(m)).length, 0) : 0, 'operações na API (C1)') + k((file('domain-design/decisions.md') || '').match(/^## ADR-/gm)?.length || 0, 'decisões de arquitetura');
+  root.append(kpi);
+  let last = '';
+  for (const s of D.state.stages) {
+    if (s.phase !== last) { last = s.phase; root.append(el('div', 'phase', PHASE[s.phase] || s.phase)); var g = el('div', 'grid'); root.append(g); }
+    const st = stStatus(s);
+    const n = (D.stageFiles[s.slug] || []).length;
+    const a = el('a', 'card stage'); a.href = '#/etapa/' + s.slug;
+    a.innerHTML = `<h4>${esc(stageName(s.slug))}</h4><span class="badge ${stCls[st]}">${stLabel[st]}</span> <small>${n ? n + ' arquivo' + (n > 1 ? 's' : '') : ''}</small>`;
+    g.append(a);
+  }
+  const t = el('p', 'empty', 'Atualizado em ' + new Date(D.generatedAt).toLocaleString('pt-BR') + '. Regerado depois de cada etapa pelo hook do projeto.');
+  root.append(t);
+  return root;
+};
+
+pages.etapa = (slug, idx) => {
+  const root = el('div');
+  const s = D.state.stages.find((x) => x.slug === slug);
+  const list = (D.stageFiles[slug] || []).slice().sort((a, b) => (/review|question/.test(a) - /review|question/.test(b)) || a.localeCompare(b));
+  root.append(el('h2', null, esc(stageName(slug))));
+  if (s) root.append(el('p', 'lead', `<span class="badge ${stCls[stStatus(s)]}">${stLabel[stStatus(s)]}</span> · fase ${esc(PHASE[s.phase] || s.phase)} · <code>${esc(slug)}</code>`));
+  if (!list.length) { root.append(el('p', 'empty', 'Esta etapa ainda não gerou arquivos.')); return root; }
+  const i = Math.min(Number(idx || 0), list.length - 1);
+  const tabs = el('div', 'tabs');
+  list.forEach((p, n) => { const b = el('button', n === i ? 'on' : '', esc(p.split('/').pop())); b.title = p; b.onclick = () => { location.hash = `#/etapa/${slug}/${n}`; }; tabs.append(b); });
+  root.append(tabs);
+  const p = list[i];
+  root.append(el('p', 'lead', '<code>' + esc(p) + '</code>'));
+  const text = D.files[p];
+  if (p.endsWith('.json')) { root.append(el('pre', null, '<code>' + esc(text) + '</code>')); }
+  else root.append(md(text));
+  return root;
+};
+
+pages.historias = () => {
+  const root = el('div');
+  root.append(el('h2', null, 'Histórias de usuário'));
+  if (!stories.length) { root.append(el('p', 'empty', 'As histórias ainda não foram geradas.')); return root; }
+  root.append(el('p', 'lead', `${stories.length} histórias. Cada uma mostra a prioridade (MoSCoW), a unidade que a entrega e, ao abrir, os critérios de aceite.`));
+  const groups = [...new Set(stories.map((s) => s.group))];
+  const tb = el('div', 'toolbar');
+  tb.innerHTML = `<input type="search" id="q" placeholder="Buscar nas histórias"> <select id="fg"><option value="">Todos os grupos</option>${groups.map((g) => `<option value="${g}">${g}. ${esc(stories.find((s) => s.group === g).groupName)}</option>`).join('')}</select>
+  <select id="fu"><option value="">Todas as unidades</option>${units.map((u) => `<option value="${u.id}">${u.id} ${esc(u.name)}</option>`).join('')}</select>
+  <select id="fp"><option value="">Todas as prioridades</option><option>Must</option><option>Should</option><option>Could</option></select>`;
+  root.append(tb);
+  const list = el('div'); root.append(list);
+  const draw = () => {
+    const q = $('#q', root).value.toLowerCase(), fg = $('#fg', root).value, fu = $('#fu', root).value, fp = $('#fp', root).value;
+    list.innerHTML = '';
+    let n = 0, lastg = '';
+    for (const s of stories) {
+      const us = storyUnit[s.id] || [];
+      if (fg && s.group !== fg) continue; if (fu && !us.includes(fu)) continue; if (fp && !s.priority.startsWith(fp)) continue;
+      if (q && !(s.id + ' ' + s.title + ' ' + s.body).toLowerCase().includes(q)) continue;
+      if (s.group !== lastg) { lastg = s.group; list.append(el('div', 'phase', `${s.group}. ${esc(s.groupName)}`)); }
+      const d = el('details', 'card'); n++;
+      const pc = /^Must/.test(s.priority) ? 'b-must' : /^Should/.test(s.priority) ? 'b-should' : 'b-could';
+      d.innerHTML = `<summary><b>${s.id}</b> ${esc(s.title)} <span class="badge ${pc}">${esc(s.priority || '—')}</span> ${us.map((u) => `<span class="badge">${esc(u)}</span>`).join(' ')}</summary>`;
+      d.addEventListener('toggle', () => { if (d.open && !d.dataset.r) { d.dataset.r = 1; d.append(md(s.body)); } });
+      list.append(d);
+    }
+    if (!n) list.append(el('p', 'empty', 'Nenhuma história com esses filtros.'));
+  };
+  root.addEventListener('input', draw); root.addEventListener('change', draw); draw();
+  return root;
+};
+
+const diagSections = (prefix) => {
+  const t = D.curated.diagramas || '';
+  const parts = t.split(/^## /m).slice(1).filter((p) => p.startsWith(prefix));
+  return parts.map((p) => {
+    const title = p.split('\n')[0].replace(prefix, '').trim();
+    const code = (/```mermaid\n([\s\S]*?)```/.exec(p) || [])[1] || '';
+    const desc = p.split('\n').slice(1).join('\n').replace(/```mermaid[\s\S]*?```/, '').trim();
+    return { title, code, desc };
+  });
+};
+
+function componentDiagram() {
+  const ui = catalog.filter((c) => /^Interface/.test(c.name)).map((c) => c.name);
+  const biz = catalog.filter((c) => !/^Interface/.test(c.name)).map((c) => c.name);
+  let s = 'flowchart TD\n  subgraph PI["Programa de interfaces"]\n' + ui.map((n) => `    ${n}["${n}"]`).join('\n') + '\n  end\n  subgraph PN["Programa de negócio"]\n' + biz.map((n) => `    ${n}["${n}"]`).join('\n') + '\n  end\n';
+  for (const c of catalog) for (const d of c.depends_on || []) s += `  ${c.name} -->|${d.style || ''}| ${d.component}\n`;
+  return s;
+}
+
+pages.c4 = () => {
+  const root = el('div');
+  root.append(el('h2', null, 'Arquitetura (C4)'));
+  root.append(el('p', 'lead', 'Contexto e contêineres vêm de <code>diagramas.md</code>; os componentes são gerados do catálogo de <code>components.md</code>.'));
+  const secs = diagSections('C4 — ');
+  for (const s of secs) { root.append(el('h3', null, esc(s.title))); if (s.desc) root.append(el('p', 'lead', esc(s.desc))); root.append(diagram(s.code)); }
+  root.append(el('h3', null, 'Componentes (nível 3)'));
+  if (!catalog.length) { root.append(el('p', 'empty', 'O catálogo de componentes ainda não foi gerado.')); return root; }
+  root.append(el('p', 'lead', 'Cada seta é uma chamada (<code>sync</code> ou <code>async</code>). Não há ciclos.'));
+  root.append(diagram(componentDiagram()));
+  const t = el('table');
+  t.innerHTML = '<tr><th>Componente</th><th>Propósito</th><th>Depende de</th><th>Entidades</th><th>Dependências externas</th></tr>' + catalog.map((c) => `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.summary)}</td><td>${(c.depends_on || []).map((d) => esc(d.component)).join(', ') || '—'}</td><td>${(c.entities || []).map((e) => esc(e.name)).join(', ') || '—'}</td><td>${(c.external_dependencies || []).map((e) => esc(e.name)).join(', ') || '—'}</td></tr>`).join('');
+  root.append(t);
+  const det = el('details', 'card'); det.append(el('summary', null, 'Comportamento e responsabilidades de cada componente'));
+  for (const c of catalog) { const d = el('div'); d.innerHTML = `<h3>${esc(c.name)}</h3><p>${esc((c.behaviour || '').replace(/\s+/g, ' ').trim())}</p><ul>${(c.responsibilities || []).map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`; det.append(d); }
+  root.append(det);
+  return root;
+};
+
+pages.adrs = () => {
+  const root = el('div');
+  root.append(el('h2', null, 'Decisões de arquitetura (ADR)'));
+  const text = file('domain-design/decisions.md') || '';
+  const parts = text.split(/^## (ADR-\d+): (.*)$/m);
+  if (parts.length < 4) { root.append(el('p', 'empty', 'Nenhuma decisão registrada ainda.')); return root; }
+  root.append(el('p', 'lead', `${(parts.length - 1) / 3} decisões. Abra cada uma para ver contexto, decisão, consequências e alternativas rejeitadas.`));
+  const q = el('div', 'toolbar', '<input type="search" id="aq" placeholder="Buscar nas decisões">'); root.append(q);
+  const list = el('div'); root.append(list);
+  const items = [];
+  for (let i = 1; i < parts.length; i += 3) { let body = parts[i + 2]; const cut = body.search(/^## /m); if (cut >= 0) body = body.slice(0, cut); items.push({ id: parts[i], title: parts[i + 1], body: body.trim() }); }
+  const draw = () => {
+    const f = $('#aq', root).value.toLowerCase(); list.innerHTML = '';
+    for (const a of items) {
+      if (f && !(a.id + a.title + a.body).toLowerCase().includes(f)) continue;
+      const d = el('details', 'card'); d.innerHTML = `<summary><b>${a.id}</b> ${esc(a.title)}</summary>`; d.append(md(a.body)); list.append(d);
+    }
+  };
+  q.addEventListener('input', draw); draw();
+  const rest = section(text, 'Assumptions & Open Questions'); if (rest) { root.append(el('h3', null, 'Suposições e perguntas em aberto')); root.append(md(rest)); }
+  return root;
+};
+
+pages.sequencias = () => {
+  const root = el('div');
+  root.append(el('h2', null, 'Diagramas de sequência'));
+  const secs = diagSections('Sequência — ');
+  if (!secs.length) { root.append(el('p', 'empty', 'Nenhum diagrama de sequência em diagramas.md.')); return root; }
+  root.append(el('p', 'lead', 'Fluxos principais entre interface e blocos de negócio. Origem: <code>diagramas.md</code>; Functional Design os detalha.'));
+  for (const s of secs) { root.append(el('h3', null, esc(s.title))); if (s.desc) root.append(el('p', 'lead', esc(s.desc))); root.append(diagram(s.code)); }
+  return root;
+};
+
+pages.estados = () => {
+  const root = el('div');
+  root.append(el('h2', null, 'Diagramas de estado'));
+  const secs = diagSections('Estado — ');
+  if (!secs.length) { root.append(el('p', 'empty', 'Nenhum diagrama de estado em diagramas.md.')); return root; }
+  for (const s of secs) { root.append(el('h3', null, esc(s.title))); if (s.desc) root.append(el('p', 'lead', esc(s.desc))); root.append(diagram(s.code)); }
+  return root;
+};
+
+const EST = D.curated.estimativas || {};
+const SIZE = EST.semanasPorPorte || { S: 1, M: 2, L: 3, XL: 4 };
+const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return d; };
+const fmt = (d) => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+function schedule() {
+  const byName = Object.fromEntries(units.map((u) => [u.name, u]));
+  const dur = (names) => Math.max(1, names.reduce((a, n) => a + (SIZE[byName[n]?.size] || 2), 0));
+  let bolts, provisional = false, exec = 'serial';
+  if (boltPlan && boltPlan.bolts) {
+    exec = boltPlan.execution || 'serial';
+    bolts = boltPlan.bolts.map((b, i) => ({ name: b.name || 'Bolt ' + (i + 1), units: b.units || [], skeleton: !!b.skeleton, goal: b.goal }));
+  } else {
+    provisional = true;
+    const done = new Set(), order = [];
+    while (order.length < units.length) { const next = units.find((u) => !done.has(u.name) && u.deps.every((d) => done.has(d))); if (!next) break; done.add(next.name); order.push(next); }
+    bolts = order.map((u, i) => ({ name: 'Bolt ' + (i + 1), units: [u.name], skeleton: i === 0 }));
+  }
+  const boltOf = {}; bolts.forEach((b, i) => b.units.forEach((u) => { boltOf[u] = i; }));
+  let cursor = 0;
+  bolts.forEach((b, i) => {
+    const d = dur(b.units);
+    if (exec === 'serial') { b.start = cursor; cursor += d; }
+    else { b.start = Math.max(0, ...b.units.flatMap((u) => (byName[u]?.deps || []).map((x) => boltOf[x]).filter((j) => j !== undefined && j !== i).map((j) => bolts[j].end || 0))); }
+    b.end = b.start + d;
+    let uc = b.start; b.rows = b.units.map((u) => { const w = SIZE[byName[u]?.size] || 2; const row = { name: u, start: uc, end: uc + w, unit: byName[u] }; uc += w; return row; });
+  });
+  return { bolts, provisional, exec, total: Math.max(...bolts.map((b) => b.end), 1) };
+}
+
+pages.bolts = () => {
+  const root = el('div');
+  root.append(el('h2', null, 'Unidades, Bolts e histórias'));
+  if (!units.length) { root.append(el('p', 'empty', 'As unidades ainda não foram geradas.')); return root; }
+  const sc = schedule();
+  const wk = (n) => n + (n === 1 ? ' semana' : ' semanas');
+  root.append(el('p', 'lead', 'Um <b>Bolt</b> é um passo de construção sobre uma ou mais unidades, que termina em algo que roda. As colunas são <b>semanas</b>. O tempo de cada unidade é uma <b>estimativa por porte</b> (' + Object.entries(SIZE).map(([k, v]) => k + ' = ' + wk(v)).join(', ') + '), em série, incluindo as aprovações. É uma suposição, ajustável em <code>estimativas.json</code>.'));
+  root.append(h(sc.provisional
+    ? '<div class="note warn"><b>Ordem provisória.</b> Delivery Planning ainda não definiu a sequência dos Bolts: o gráfico mostra uma unidade por Bolt, em ordem que respeita as dependências. Depois dessa etapa, <code>bolt-plan.md</code> ganha um bloco <code>bolts:</code> e o gráfico passa a usá-lo.</div>'
+    : `<div class="note">Plano de <code>bolt-plan.md</code>. Execução: <b>${esc(sc.exec)}</b>.</div>`));
+  const cell = 100 / sc.total;
+  const g = el('div', 'gantt'); g.style.setProperty('--cell', cell + '%');
+  const trackW = Math.max(520, sc.total * 62);
+  const freeze = EST.congelamento;
+  const isFrozen = (i) => { if (!freeze || !EST.inicio) return false; const a = addDays(EST.inicio, i * 7), b = addDays(EST.inicio, i * 7 + 6); return b >= new Date(freeze.de + 'T00:00:00') && a <= new Date(freeze.ate + 'T00:00:00'); };
+  const axis = el('div', 'g-row'); axis.innerHTML = '<div class="g-label"><b>Semana</b></div><div class="g-track" style="background:none;min-width:' + trackW + 'px">' + Array.from({ length: sc.total }, (_, i) => `<span style="position:absolute;left:${i * cell}%;width:${cell}%;text-align:center;font-size:11px;line-height:1.15;color:var(--muted)${isFrozen(i) ? ';background:var(--warn-bg)' : ''}"><b>S${i + 1}</b>${EST.inicio ? '<br>' + fmt(addDays(EST.inicio, i * 7)) : ''}</span>`).join('') + '</div>';
+  axis.querySelector('.g-track').style.height = '34px';
+  g.append(axis);
+  g.querySelectorAll('.g-track');
+  for (const b of sc.bolts) {
+    const row = el('div', 'g-row');
+    const frz = Array.from({ length: sc.total }, (_, i) => isFrozen(i) ? `<i style="position:absolute;left:${i * cell}%;width:${cell}%;top:0;bottom:0;background:var(--warn-bg);opacity:.7"></i>` : '').join('');
+    const span = (s, e) => EST.inicio ? ` · ${fmt(addDays(EST.inicio, s * 7))} a ${fmt(addDays(EST.inicio, e * 7 - 3))}` : '';
+    row.innerHTML = `<div class="g-label"><b>${esc(b.name)}</b>${b.skeleton ? ' · fatia fina' : ''} · ${wk(b.end - b.start)}</div><div class="g-track" style="min-width:${trackW}px">${frz}<div class="g-bar g-bolt" style="left:${b.start * cell}%;width:${(b.end - b.start) * cell}%" title="${esc(b.units.join(', ') + span(b.start, b.end))}">${esc(b.units.join(', '))} · ${wk(b.end - b.start)}${span(b.start, b.end)}</div></div>`;
+    g.append(row);
+    for (const r of b.rows) {
+      const ur = el('div', 'g-row'); const u = r.unit || {};
+      const us = stories.filter((s) => (storyUnit[s.id] || []).includes(u.id));
+      ur.innerHTML = `<div class="g-label" style="padding-left:22px" title="${esc(u.title || '')}">${esc(u.id || '')} ${esc(r.name)}</div><div class="g-track" style="min-width:${trackW}px">${frz}<div class="g-bar ${b.skeleton ? 'g-skel' : 'g-unit'}" style="left:${r.start * cell}%;width:${(r.end - r.start) * cell}%">${esc(u.size || '')} · ${wk(r.end - r.start)} · ${us.length} histórias</div></div>`;
+      g.append(ur);
+      const sr = el('div', 'g-stories');
+      sr.innerHTML = us.map((s) => `<span class="chip" title="${esc(s.title)}">${s.id} <small style="color:var(--muted)">${esc((s.priority || '').split(' ')[0])}</small></span>`).join('');
+      g.append(sr);
+    }
+  }
+  const prazo = EST.prazoSemanas;
+  const fim = EST.inicio ? fmt(addDays(EST.inicio, sc.total * 7 - 3)) + '/' + addDays(EST.inicio, sc.total * 7 - 3).getFullYear() : '';
+  root.append(h(`<div class="note ${prazo && sc.total > prazo ? 'warn' : ''}"><b>Previsão:</b> ${wk(sc.total)} de construção${EST.inicio ? `, de ${fmt(addDays(EST.inicio, 0))} a ${fim} (início suposto em ${fmt(addDays(EST.inicio, 0))})` : ''}.${prazo ? ` O prazo do MVP é de até 3 meses, cerca de ${prazo} semanas: ${sc.total > prazo ? '<b>a estimativa passa do prazo</b>' : 'a estimativa cabe, sem folga para imprevistos'}.` : ''}${freeze ? ` As semanas em amarelo são o congelamento de fim de ano (${esc(freeze.motivo)}): dá para construir, mas só correção urgente aprovada vai para um ambiente.` : ''}</div>`));
+  root.append(g);
+  root.append(el('h3', null, 'Dependências entre unidades'));
+  const edges = units.map((u) => u.deps.map((d) => `  ${(units.find((x) => x.name === d) || {}).id} --> ${u.id}`).join('\n')).filter(Boolean).join('\n');
+  root.append(diagram('flowchart LR\n' + units.map((u) => `  ${u.id}["${u.id}<br/>${u.name.replace(/^u\d+-/, '')}<br/>${u.size || ''}"]`).join('\n') + '\n' + edges));
+  root.append(el('h3', null, 'Unidades'));
+  const t = el('table');
+  t.innerHTML = '<tr><th>Unidade</th><th>Tipo</th><th>Porte</th><th>Estimativa</th><th>Depende de</th><th>Histórias</th></tr>' + units.map((u) => { const us = stories.filter((s) => (storyUnit[s.id] || []).includes(u.id)); return `<tr><td><b>${esc(u.id)}</b> ${esc(u.name)}<br><small>${esc(u.title || '')}</small></td><td>${esc(u.kind || '')}</td><td>${esc(u.size || '')}</td><td>${wk(SIZE[u.size] || 2)}</td><td>${u.deps.map((d) => esc((units.find((x) => x.name === d) || {}).id)).join(', ') || '—'}</td><td>${us.map((s) => s.id).join(', ')}</td></tr>`; }).join('');
+  root.append(t);
+  const bp = file('delivery-planning/bolt-plan.md');
+  if (bp) { const det = el('details', 'card'); det.append(el('summary', null, 'bolt-plan.md (texto completo)')); det.append(md(bp)); root.append(det); }
+  return root;
+};
+
+pages.contratos = () => {
+  const root = el('div');
+  root.append(el('h2', null, 'Contratos e integrações'));
+  const text = file('contract-design/contract-summary.md');
+  if (!text) { root.append(el('p', 'empty', 'Os contratos ainda não foram gerados.')); return root; }
+  root.append(el('p', 'lead', 'C1 liga o programa de interfaces ao de negócio (OpenAPI). C2 é a mensagem que o negócio publica no tópico para as outras áreas (AsyncAPI).'));
+  root.append(el('h3', null, 'Mapa de integração'));
+  const nOps = openapi ? Object.values(openapi.paths).reduce((a, p) => a + Object.keys(p).filter((m) => ['get','post','put','delete','patch'].includes(m)).length, 0) : 0;
+  root.append(diagram(`flowchart LR
+  ui["Programa de interfaces"] -->|"C1: HTTP e JSON, ${nOps} operações"| neg["Programa de negócio"]
+  neg -->|"C2: mensagem CadastroAceito v${asyncapi ? '1' : '?'}"| areas["Áreas que recebem o tópico"]
+  neg --> db[("Banco de dados")]
+  neg -->|"e-mail"| mail["Provedor de e-mail"]`));
+  const contracts = section(text, 'Contratos'); if (contracts) root.append(md(contracts));
+
+  root.append(el('h3', null, 'C1 — API entre interfaces e negócio (OpenAPI)'));
+  if (!openapi) root.append(el('p', 'empty', 'Bloco OpenAPI não encontrado.'));
+  else {
+    const rules = text.split('```yaml')[0].split('## C1')[1] || '';
+    if (rules) root.append(md(rules.replace(/^ — .*\n/, '')));
+    const ops = [];
+    for (const [path, item] of Object.entries(openapi.paths)) for (const m of ['get', 'post', 'put', 'delete', 'patch']) if (item[m]) ops.push({ path, method: m, op: item[m] });
+    // matriz de integração operação x unidade
+    const us = units.map((u) => u.id);
+    const mt = el('table', 'matrix');
+    mt.innerHTML = '<tr><th>Operação</th>' + us.map((u) => `<th>${esc(u)}</th>`).join('') + '</tr>' + ops.map((o) => { const uu = String(o.op['x-unidade'] || '').match(/U\d+/g) || []; return `<tr><td><span class="method m-${o.method}">${o.method.toUpperCase()}</span> <code>${esc(o.path)}</code></td>${us.map((u) => `<td>${uu.includes(u) ? '●' : ''}</td>`).join('')}</tr>`; }).join('');
+    root.append(el('h3', null, 'Quais unidades entregam cada operação'));
+    root.append(mt);
+    root.append(el('h3', null, 'Operações'));
+    for (const o of ops) {
+      const d = el('details', 'card');
+      const resp = Object.entries(o.op.responses || {}).map(([c, r]) => { const rr = r.$ref ? (openapi.components.responses || {})[r.$ref.split('/').pop()] || r : r; return `<tr><td><code>${c}</code></td><td>${esc(rr.description || '')}</td></tr>`; }).join('');
+      const req = o.op.requestBody?.content?.['application/json']?.schema;
+      d.innerHTML = `<summary><span class="method m-${o.method}">${o.method.toUpperCase()}</span> <code>${esc(o.path)}</code> — ${esc(o.op.summary || '')} ${o.op['x-unidade'] ? `<span class="badge">${esc(o.op['x-unidade'])}</span>` : ''}</summary>
+      ${o.op.description ? `<p>${esc(String(o.op.description).replace(/\s+/g, ' '))}</p>` : ''}
+      ${req ? `<p><b>Corpo:</b> <code>${esc(req.$ref ? req.$ref.split('/').pop() : JSON.stringify(Object.keys(req.properties || {})))}</code></p>` : ''}
+      <table><tr><th>Código</th><th>Quando</th></tr>${resp}</table>`;
+      root.append(d);
+    }
+    const sch = el('details', 'card'); sch.append(el('summary', null, 'Schemas'));
+    sch.append(el('pre', null, '<code>' + esc(jsyaml.dump(openapi.components.schemas || {})) + '</code>')); root.append(sch);
+    const raw = el('details', 'card'); raw.append(el('summary', null, 'Especificação OpenAPI completa (YAML)'));
+    raw.append(el('pre', null, '<code>' + esc(yamlBlocks(text).find((b) => /^openapi:/m.test(b))) + '</code>')); root.append(raw);
+  }
+
+  root.append(el('h3', null, 'C2 — Mensagem do tópico (AsyncAPI)'));
+  if (!asyncapi) root.append(el('p', 'empty', 'Bloco AsyncAPI não encontrado.'));
+  else {
+    const rule = section(text, 'C2 — Mensagem publicada no tópico'); if (rule) root.append(md(rule.replace(/```yaml[\s\S]*?```/g, '')));
+    const msg = Object.values(asyncapi.channels || {})[0]?.publish?.message; const props = msg?.payload?.properties || {};
+    const t = el('table'); t.innerHTML = '<tr><th>Campo</th><th>Tipo</th><th>Descrição</th></tr>' + Object.entries(props).map(([k, v]) => `<tr><td><code>${esc(k)}</code>${(msg.payload.required || []).includes(k) ? ' *' : ''}</td><td>${esc(v.type || '')}${v.format ? ' (' + esc(v.format) + ')' : ''}</td><td>${esc(v.description || '')}</td></tr>`).join('');
+    root.append(t);
+    const raw = el('details', 'card'); raw.append(el('summary', null, 'Especificação AsyncAPI completa (YAML)'));
+    raw.append(el('pre', null, '<code>' + esc(yamlBlocks(text).find((b) => /^asyncapi:/m.test(b))) + '</code>')); root.append(raw);
+  }
+  for (const head of ['Falhas, tempos e repetições', 'Regras de propriedade e mudança', 'Perguntas em aberto']) { const s = section(text, head); if (s) { root.append(el('h3', null, esc(head))); root.append(md(s)); } }
+  return root;
+};
+
+// ---- navegação ----------------------------------------------------------------
+const NAV = [['visao', 'Visão geral'], ['historias', 'Histórias'], ['c4', 'Arquitetura (C4)'], ['adrs', 'Decisões (ADR)'], ['sequencias', 'Sequências'], ['estados', 'Estados'], ['bolts', 'Unidades e Bolts'], ['contratos', 'Contratos e integração']];
+function drawNav(cur, slug) {
+  const nav = $('#nav'); nav.innerHTML = '';
+  for (const [k, t] of NAV) { const a = el('a', cur === k ? 'on' : '', esc(t)); a.href = '#/' + k; nav.append(a); }
+  nav.append(el('div', 'sep', 'Resultados por etapa'));
+  for (const s of D.state.stages) {
+    if (!(D.stageFiles[s.slug] || []).length) continue;
+    const a = el('a', cur === 'etapa' && slug === s.slug ? 'on' : '', esc(stageName(s.slug))); a.href = '#/etapa/' + s.slug; nav.append(a);
+  }
+}
+async function route() {
+  const parts = (location.hash || '#/visao').replace(/^#\//, '').split('/');
+  const key = pages[parts[0]] ? parts[0] : 'visao';
+  drawNav(key, parts[1]);
+  const main = $('#main'); main.innerHTML = '';
+  try { main.append(pages[key](parts[1], parts[2])); } catch (e) { main.append(el('div', 'note warn', 'Erro ao montar esta página: ' + esc(e.message))); console.error(e); }
+  window.scrollTo(0, 0);
+  await runMermaid(main);
+}
+function init() {
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  let theme = null; try { theme = localStorage.getItem('aidlc-theme'); } catch (e) {}
+  const apply = (t) => { if (t) document.documentElement.dataset.theme = t; mermaid.initialize({ startOnLoad: false, theme: (t || (dark ? 'dark' : 'light')) === 'dark' ? 'dark' : 'default', securityLevel: 'loose', flowchart: { htmlLabels: true } }); };
+  apply(theme);
+  $('#theme').onclick = () => { const t = (document.documentElement.dataset.theme || (dark ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('aidlc-theme', t); } catch (e) {} apply(t); route(); };
+  $('#title').textContent = 'Painel AI-DLC';
+  $('#meta').textContent = D.state.project + ' · atualizado em ' + new Date(D.generatedAt).toLocaleString('pt-BR');
+  window.addEventListener('hashchange', route); route();
+}
+init();
+</script>
+</body>
+</html>
