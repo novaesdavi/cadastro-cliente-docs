@@ -54,6 +54,15 @@
 
 
 
+
+
+
+- **Active Unit**: u1-fatia-fina
+
+- **Unit Stage**: infrastructure-design
+
+- **Unit State**: in-progress
+
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
 
@@ -114,7 +123,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-11-30T22:53:24Z
+- **Last Updated**: 2026-12-01T00:22:02Z
 
 ## Session Resume Point
 - **Last Completed Stage**: delivery-planning

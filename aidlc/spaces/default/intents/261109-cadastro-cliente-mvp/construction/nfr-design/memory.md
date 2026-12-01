@@ -3,6 +3,7 @@
 
 ## Interpretations
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
+- 2026-11-30T23:38:00Z [unit u1-fatia-fina] — Os achados menores que ficaram da revisão do NFR Requirements (amostra de entrada e aceite, métrica da consulta de CPF, repasse, carga de contas na restauração, limite de senha, prazo do aceite, classificação de queda do banco) foram tratados neste desenho com padrões marcados como suposição; os documentos de requisitos não foram reescritos.
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->

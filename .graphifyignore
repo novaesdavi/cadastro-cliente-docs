@@ -1,0 +1,8 @@
+# Framework AI-DLC (não é o produto)
+.claude/
+# Biblioteca de terceiros
+aidlc/spaces/default/knowledge/aidlc-site/vendor/
+# Logs de auditoria
+aidlc/spaces/*/intents/*/audit/
+# Saída do próprio Graphify
+graphify-out/
