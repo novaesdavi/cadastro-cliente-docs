@@ -25,6 +25,12 @@ Um teste falha se o registrador receber campo fora da lista [assumption]. `motiv
 - Todo erro é registrado uma vez, no ponto que o trata.
 - Cada publicação não confirmada gera um registro de nível erro com `idProcesso`, instante e `motivoTecnico`, além da TentativaPublicacao (BR6.5). Esse evento, `publicacao.naoConfirmada`, é a fonte do sinal de alerta da U7.
 
+### Aceite com publicação confirmada e gravação final falha (NFR7.6, NFR8.5)
+
+- Evento `aceite.publicadoSemGravacao`, nível alto (acima de erro comum), com `idProcesso` e instante, **sem dados pessoais** e só com campos da lista fechada, `motivoTecnico` do conjunto fechado. É registrado uma vez, no ponto que trata a falha, antes de responder 500 `ERRO_INTERNO`.
+- É o **único caso** em que o tópico pode ter recebido uma mensagem que o banco não registrou; por isso tem métrica própria e entra também na taxa de erros inesperados.
+- Cada recusa de aceite por `PROCESSO_JA_DECIDIDO` ou `CONFLITO_DE_VERSAO` gera o evento `aceite.recusado`, com o `codigoErro`, para mostrar aceites simultâneos.
+
 ## Consulta de CPF como uma ação (NFR3.1)
 
 A tela cria um `idConsulta` aleatório e o envia em `X-Id-Consulta` nas duas chamadas; as interfaces aceitam só o formato UUID e o registram. A duração da ação é calculada, para cada `idConsulta`, do início da primeira chamada ao fim da última, nas interfaces; sem a segunda chamada (CPF sem cadastro), é a da única. O percentil 95 é calculado sobre essas durações, nunca somando percentis [assumption].
@@ -42,7 +48,10 @@ Derivadas dos logs estruturados pelo serviço de logs, sem servidor de métricas
 | Usuários distintos ativos por dia | `idUsuario` distinto nos fins de pedido |
 | Envios por dia | fim de pedido de envio com sucesso |
 | Tamanho da fila | `fila.tamanho`, a cada abertura da fila |
-| Erros inesperados | respostas 5xx, exceto `PUBLICACAO_FALHOU`, sobre o total; `SERVICO_OCUPADO` entra e é mostrado também em separado |
+| Aceites publicados sem gravação final | `aceite.publicadoSemGravacao` (NFR7.6) |
+| Aceites recusados por simultaneidade | `aceite.recusado` com `PROCESSO_JA_DECIDIDO` ou `CONFLITO_DE_VERSAO` (NFR7.6) |
+| Leitura da sessão atual | fim de pedido de `GET /sessoes/atual`, para o percentil 95 de NFR3.5 |
+| Erros inesperados | respostas 5xx, exceto `PUBLICACAO_FALHOU`, sobre o total; `SERVICO_OCUPADO` entra e é mostrado também em separado; o `ERRO_INTERNO` depois de publicação confirmada entra aqui e também tem a métrica própria acima |
 
 ## Eventos de segurança (NFR7.5)
 
@@ -84,7 +93,7 @@ Limite da medida: uma queda só na rede de um grupo de usuários, fora do caminh
 
 ## Painel mínimo (para Observability Setup)
 
-Disponibilidade no horário; percentil 95 por ação; erros inesperados; publicações não confirmadas; recusas e bloqueios; usuários e envios por dia; tamanho da fila.
+Disponibilidade no horário; percentil 95 por ação; erros inesperados; publicações não confirmadas; aceites publicados sem gravação final e aceites recusados por simultaneidade; recusas e bloqueios; usuários e envios por dia; tamanho da fila.
 
 ## Assumptions & Open Questions
 

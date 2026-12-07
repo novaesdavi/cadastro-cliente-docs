@@ -1,6 +1,6 @@
 # Requisitos de Segurança — u1-fatia-fina
 
-Fontes: `requirements.md` (NFR4, NFR5, NFR6), `functional-spec.md`, `rules.md` (BR1.1 a BR1.9, BR6.6) e `contract-summary.md` (C1 e C2).
+Fontes: `requirements.md` (NFR4, NFR5, NFR6), `functional-spec.md`, `rules.md` (BR1.1 a BR1.10, BR6.6) e `contract-summary.md` (C1 e C2).
 
 ## Autenticação e sessão
 
@@ -8,14 +8,14 @@ Fontes: `requirements.md` (NFR4, NFR5, NFR6), `functional-spec.md`, `rules.md` (
 |---|---|---|
 | NFR4.1 | Toda operação exige sessão válida, exceto entrar (BR1.3) e a verificação de saúde (NFR7.3). A saúde só é alcançada pela rede interna e pelo monitoramento, e responde apenas se o programa e cada dependência estão funcionando, sem versões, endereços nem erros [assumption]. | Teste de cada operação sem sessão, com sessão encerrada e com conta desativada; teste do conteúdo da resposta de saúde |
 | NFR4.2 | A senha é guardada só como resultado de uma função lenta e com sal, própria para senhas. Nunca aparece em log, resposta ou mensagem. O formato em que a carga externa entrega a senha inicial segue o mesmo método. | Inspeção do armazenamento e dos logs em teste |
-| NFR4.3 | A sessão fica no servidor, tem identificador não adivinhável e encerra com 15 minutos sem uso ou ao sair (BR1.6). Um identificador novo é criado a cada entrada. A forma de transporte é decidida em NFR Design. Se for cookie, ele é inacessível a scripts, só trafega cifrado e tem proteção contra requisição forjada por outro site. | Testes de prazo com relógio controlado e de reutilização de sessão encerrada |
+| NFR4.3 | A sessão fica no servidor, tem identificador não adivinhável e encerra com 15 minutos sem uso ou ao sair (BR1.6). A leitura da sessão atual, usada ao recarregar a página (BR1.10), não renova esse prazo: uma página aberta e sem ação da pessoa não mantém a sessão viva [assumption]. Um identificador novo é criado a cada entrada. A forma de transporte é decidida em NFR Design. Se for cookie, ele é inacessível a scripts, só trafega cifrado e tem proteção contra requisição forjada por outro site. | Testes de prazo com relógio controlado e de reutilização de sessão encerrada; teste de que a leitura da sessão atual não muda o prazo |
 | NFR4.4 | Cinco erros seguidos bloqueiam o login por 15 minutos, com a mesma resposta para toda recusa (BR1.2, BR1.5). | Testes de bloqueio, inclusive com login inexistente e tentativas simultâneas |
 
 ## Autorização
 
 | ID | Requisito | Como se verifica |
 |---|---|---|
-| NFR4.5 | O perfil é conferido no programa de negócio a cada chamada (BR1.7, BR1.9), mesmo que a tela já esconda a ação. A interface não é fonte de confiança, inclusive na consulta que ela monta com duas chamadas. | Matriz de operação por perfil testada com chamada direta |
+| NFR4.5 | O perfil é conferido no programa de negócio a cada chamada (BR1.7, BR1.9), mesmo que a tela já esconda a ação. A interface não é fonte de confiança, inclusive na consulta que ela monta com duas chamadas e nos perfis que recupera ao recarregar a página: a leitura da sessão atual (BR1.10) só informa o menu, e cada operação confere o perfil de novo. | Matriz de operação por perfil testada com chamada direta |
 | NFR4.6 | Até a U4, o aceite não confere quem enviou. Essa é uma limitação conhecida da U1: um usuário com os dois perfis pode aceitar o próprio envio. A U1 não deve ir para produção com usuários reais antes da U4 [assumption]. | Registro no checkpoint da fatia fina |
 
 ## Proteção de dados

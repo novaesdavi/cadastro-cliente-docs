@@ -1,0 +1,582 @@
+openapi: "3.1.0"
+info:
+  title: "C1 - Interfaces para negócio"
+  version: "1.0.0"
+  description: "Contrato interno entre o servidor de interfaces e o programa de negócio, com os ajustes da U1. Gerado de packages/contratos (npm run contratos); não edite à mão. Corpo de até 32768 bytes, só application/json, sem coerção de tipos, esquemas fechados. Pedidos fora de /api/v1 não existem aqui. Prazos no negócio: 7000 ms e 14000 ms no aceite; nunca há repetição."
+servers:
+  - url: "/api/v1"
+    description: "HTTPS, porta 3443, rede privada"
+paths:
+  "/sessoes":
+    post:
+      operationId: "entrar"
+      summary: "Abre a sessão. Devolve o cookie de sessão e se a troca da senha inicial é obrigatória."
+      x-perfis: "pública"
+      x-classe: "grava"
+      x-prazoMs: 7000
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/Credenciais"
+      security: []
+      responses:
+        "200":
+          description: "Sessão aberta."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Sessao"
+        default:
+          description: "Erro. O código está em `codigo`; o status HTTP segue a tabela de `Erro`."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Erro"
+    delete:
+      operationId: "sair"
+      summary: "Encerra a sessão atual."
+      x-perfis: "qualquer perfil, mesmo com troca de senha pendente"
+      x-classe: "grava"
+      x-prazoMs: 7000
+      security:
+        - cookieSessao: []
+      responses:
+        "204":
+          description: "Sessão encerrada."
+        default:
+          description: "Erro. O código está em `codigo`; o status HTTP segue a tabela de `Erro`."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Erro"
+  "/senhas/troca":
+    post:
+      operationId: "trocarSenha"
+      summary: "Troca a senha. Única operação, com sair e sessaoAtual, permitida com troca pendente."
+      x-perfis: "qualquer perfil, mesmo com troca de senha pendente"
+      x-classe: "grava"
+      x-prazoMs: 7000
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/TrocaDeSenha"
+      security:
+        - cookieSessao: []
+      responses:
+        "204":
+          description: "Senha trocada."
+        default:
+          description: "Erro. O código está em `codigo`; o status HTTP segue a tabela de `Erro`."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Erro"
+  "/sessoes/atual":
+    get:
+      operationId: "sessaoAtual"
+      summary: "Lê perfis e troca obrigatória (BR1.10). Não renova o prazo da sessão."
+      x-perfis: "qualquer perfil, mesmo com troca de senha pendente"
+      x-classe: "consulta"
+      x-prazoMs: 7000
+      security:
+        - cookieSessao: []
+      responses:
+        "200":
+          description: "Sessão atual."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/SessaoAtual"
+        default:
+          description: "Erro. O código está em `codigo`; o status HTTP segue a tabela de `Erro`."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Erro"
+  "/clientes/consultas":
+    post:
+      operationId: "consultarCpf"
+      summary: "Consulta um CPF. Devolve só a existência e o status do cliente."
+      x-perfis: "setorDeCadastro ou backoffice"
+      x-classe: "consulta"
+      x-prazoMs: 7000
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/ConsultaDeCpf"
+      security:
+        - cookieSessao: []
+      responses:
+        "200":
+          description: "Resultado da consulta."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ConsultaDeCliente"
+        default:
+          description: "Erro. O código está em `codigo`; o status HTTP segue a tabela de `Erro`."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Erro"
+  "/processos":
+    get:
+      operationId: "listarProcessos"
+      summary: "Lista processos, por status e/ou cliente."
+      x-perfis: "setorDeCadastro ou backoffice"
+      x-classe: "consulta"
+      x-prazoMs: 7000
+      parameters:
+        - name: "status"
+          in: "query"
+          required: false
+          schema:
+            type: "string"
+            enum:
+              - "rascunho"
+              - "enviadoParaBackoffice"
+              - "devolvidoParaCorrecao"
+              - "aceitoEnviadoParaProcessamento"
+              - "alteracoesDescartadas"
+        - name: "idCliente"
+          in: "query"
+          required: false
+          schema:
+            type: "string"
+            pattern: "^[0-9]{1,19}$"
+      security:
+        - cookieSessao: []
+      responses:
+        "200":
+          description: "Lista de processos."
+          content:
+            "application/json":
+              schema:
+                type: "array"
+                items:
+                  "$ref": "#/components/schemas/Processo"
+        default:
+          description: "Erro. O código está em `codigo`; o status HTTP segue a tabela de `Erro`."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Erro"
+    post:
+      operationId: "abrirProcesso"
+      summary: "Cadastra e envia ao Backoffice, numa só ação (sem rascunho nesta fatia)."
+      x-perfis: "setorDeCadastro"
+      x-classe: "grava"
+      x-prazoMs: 7000
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/AbrirProcesso"
+      security:
+        - cookieSessao: []
+      responses:
+        "201":
+          description: "Processo criado em Enviado para Backoffice."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Processo"
+        default:
+          description: "Erro. O código está em `codigo`; o status HTTP segue a tabela de `Erro`."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Erro"
+  "/processos/{idProcesso}":
+    get:
+      operationId: "verProcesso"
+      summary: "Abre um processo, com os dados propostos."
+      x-perfis: "setorDeCadastro ou backoffice"
+      x-classe: "consulta"
+      x-prazoMs: 7000
+      parameters:
+        - name: "idProcesso"
+          in: "path"
+          required: true
+          schema:
+            "$ref": "#/components/schemas/IdNumerico"
+      security:
+        - cookieSessao: []
+      responses:
+        "200":
+          description: "O processo."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Processo"
+        default:
+          description: "Erro. O código está em `codigo`; o status HTTP segue a tabela de `Erro`."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Erro"
+  "/processos/{idProcesso}/decisoes":
+    post:
+      operationId: "decidirProcesso"
+      summary: "Aceita o cadastro: marca publicação incerta, publica no tópico e conclui. O prazo é maior que o das demais."
+      x-perfis: "backoffice"
+      x-classe: "grava"
+      x-prazoMs: 14000
+      parameters:
+        - name: "idProcesso"
+          in: "path"
+          required: true
+          schema:
+            "$ref": "#/components/schemas/IdNumerico"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/Decisao"
+      security:
+        - cookieSessao: []
+      responses:
+        "200":
+          description: "Aceito e publicado."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Processo"
+        default:
+          description: "Erro. O código está em `codigo`; o status HTTP segue a tabela de `Erro`."
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Erro"
+components:
+  securitySchemes:
+    cookieSessao:
+      type: "apiKey"
+      in: "cookie"
+      name: "__Host-sessao"
+      description: "Repassado pelas interfaces; a sessão vale 15 minutos de inatividade."
+  schemas:
+    IdNumerico:
+      type: "string"
+      pattern: "^[0-9]{1,19}$"
+    Credenciais:
+      type: "object"
+      additionalProperties: false
+      properties:
+        login:
+          type: "string"
+          maxLength: 100
+        senha:
+          type: "string"
+          maxLength: 1024
+      required:
+        - "login"
+        - "senha"
+    TrocaDeSenha:
+      type: "object"
+      additionalProperties: false
+      properties:
+        senhaAtual:
+          type: "string"
+          maxLength: 1024
+        novaSenha:
+          type: "string"
+          maxLength: 1024
+      required:
+        - "senhaAtual"
+        - "novaSenha"
+    ConsultaDeCpf:
+      type: "object"
+      additionalProperties: false
+      properties:
+        cpf:
+          type: "string"
+          maxLength: 64
+      required:
+        - "cpf"
+    AbrirProcesso:
+      type: "object"
+      additionalProperties: false
+      properties:
+        dados:
+          type: "object"
+          additionalProperties: false
+          properties:
+            nome:
+              type: "string"
+              maxLength: 1000
+            cpf:
+              type: "string"
+              maxLength: 1000
+            email:
+              type: "string"
+              maxLength: 1000
+            telefone:
+              type: "string"
+              maxLength: 1000
+            dataNascimento:
+              type: "string"
+              maxLength: 1000
+            endereco:
+              type: "object"
+              additionalProperties: false
+              properties:
+                cep:
+                  type: "string"
+                  maxLength: 1000
+                logradouro:
+                  type: "string"
+                  maxLength: 1000
+                numero:
+                  type: "string"
+                  maxLength: 1000
+                complemento:
+                  type: "string"
+                  maxLength: 1000
+                bairro:
+                  type: "string"
+                  maxLength: 1000
+                cidade:
+                  type: "string"
+                  maxLength: 1000
+                uf:
+                  type: "string"
+                  maxLength: 1000
+              required: []
+          required: []
+        acao:
+          type: "string"
+          enum:
+            - "enviar"
+      required:
+        - "dados"
+        - "acao"
+    Decisao:
+      type: "object"
+      additionalProperties: false
+      properties:
+        decisao:
+          type: "string"
+          enum:
+            - "aceitar"
+        versao:
+          type: "integer"
+          minimum: 1
+          maximum: 2147483647
+      required:
+        - "decisao"
+        - "versao"
+    Sessao:
+      type: "object"
+      additionalProperties: false
+      properties:
+        idUsuario:
+          type: "string"
+          pattern: "^[0-9]{1,19}$"
+        perfis:
+          type: "array"
+          items:
+            type: "string"
+            enum:
+              - "setorDeCadastro"
+              - "backoffice"
+        trocaDeSenhaObrigatoria:
+          type: "boolean"
+      required:
+        - "idUsuario"
+        - "perfis"
+        - "trocaDeSenhaObrigatoria"
+    SessaoAtual:
+      type: "object"
+      additionalProperties: false
+      properties:
+        idUsuario:
+          type: "string"
+          pattern: "^[0-9]{1,19}$"
+        nome:
+          type: "string"
+          maxLength: 150
+        perfis:
+          type: "array"
+          items:
+            type: "string"
+            enum:
+              - "setorDeCadastro"
+              - "backoffice"
+        trocaDeSenhaObrigatoria:
+          type: "boolean"
+      required:
+        - "idUsuario"
+        - "nome"
+        - "perfis"
+        - "trocaDeSenhaObrigatoria"
+    ConsultaDeCliente:
+      type: "object"
+      additionalProperties: false
+      properties:
+        encontrado:
+          type: "boolean"
+        idCliente:
+          type: "string"
+          pattern: "^[0-9]{1,19}$"
+        statusDoCliente:
+          type: "string"
+          enum:
+            - "novo"
+            - "ativo"
+            - "cancelado"
+      required:
+        - "encontrado"
+    Processo:
+      type: "object"
+      additionalProperties: false
+      properties:
+        idProcesso:
+          type: "string"
+          pattern: "^[0-9]{1,19}$"
+        idCliente:
+          type: "string"
+          pattern: "^[0-9]{1,19}$"
+        tipo:
+          type: "string"
+          enum:
+            - "novoCadastro"
+            - "alteracao"
+            - "cancelamento"
+            - "reabertura"
+        status:
+          type: "string"
+          enum:
+            - "rascunho"
+            - "enviadoParaBackoffice"
+            - "devolvidoParaCorrecao"
+            - "aceitoEnviadoParaProcessamento"
+            - "alteracoesDescartadas"
+        dadosNovos:
+          type: "object"
+          additionalProperties: false
+          properties:
+            nome:
+              type: "string"
+              maxLength: 150
+            cpf:
+              type: "string"
+              pattern: "^[0-9]{11}$"
+            email:
+              type: "string"
+              maxLength: 254
+            telefone:
+              type: "string"
+              maxLength: 11
+            dataNascimento:
+              type: "string"
+              format: "date"
+            endereco:
+              type: "object"
+              additionalProperties: false
+              properties:
+                cep:
+                  type: "string"
+                  maxLength: 8
+                logradouro:
+                  type: "string"
+                  maxLength: 150
+                numero:
+                  type: "string"
+                  maxLength: 20
+                complemento:
+                  type: "string"
+                  maxLength: 100
+                bairro:
+                  type: "string"
+                  maxLength: 100
+                cidade:
+                  type: "string"
+                  maxLength: 100
+                uf:
+                  type: "string"
+                  maxLength: 2
+              required: []
+          required:
+            - "nome"
+            - "cpf"
+        publicacaoIncerta:
+          type: "boolean"
+        versao:
+          type: "integer"
+          minimum: 1
+        enviadoPor:
+          type: "string"
+          maxLength: 1000
+        enviadoEm:
+          type: "string"
+          format: "date-time"
+      required:
+        - "idProcesso"
+        - "idCliente"
+        - "tipo"
+        - "status"
+        - "dadosNovos"
+        - "publicacaoIncerta"
+        - "versao"
+    Erro:
+      type: "object"
+      additionalProperties: false
+      properties:
+        codigo:
+          type: "string"
+          enum:
+            - "CREDENCIAIS_INVALIDAS"
+            - "SEM_SESSAO"
+            - "TROCA_DE_SENHA_OBRIGATORIA"
+            - "SENHA_FORA_DA_REGRA"
+            - "LINK_INVALIDO"
+            - "SEM_PERMISSAO"
+            - "SEPARACAO_DE_FUNCOES"
+            - "CAMPO_INVALIDO"
+            - "CPF_INVALIDO"
+            - "MOTIVO_OBRIGATORIO"
+            - "CADASTRO_JA_INICIADO"
+            - "PROCESSO_ABERTO"
+            - "CLIENTE_NOVO_SEM_PEDIDO"
+            - "PROCESSO_EM_ANALISE"
+            - "CONFLITO_DE_VERSAO"
+            - "PROCESSO_JA_DECIDIDO"
+            - "PUBLICACAO_PENDENTE"
+            - "PUBLICACAO_FALHOU"
+            - "PUBLICACAO_INCERTA"
+            - "NAO_ENCONTRADO"
+            - "SERVICO_OCUPADO"
+            - "SERVICO_INDISPONIVEL"
+            - "ERRO_INTERNO"
+            - "RESULTADO_DESCONHECIDO"
+        mensagem:
+          type: "string"
+          maxLength: 1000
+        campos:
+          type: "array"
+          items:
+            type: "object"
+            additionalProperties: false
+            properties:
+              campo:
+                type: "string"
+                maxLength: 100
+              mensagem:
+                type: "string"
+                maxLength: 1000
+            required:
+              - "campo"
+              - "mensagem"
+      required:
+        - "codigo"
+        - "mensagem"
+      description: "Status HTTP por código: CREDENCIAIS_INVALIDAS: 401; SEM_SESSAO: 401; TROCA_DE_SENHA_OBRIGATORIA: 403; SENHA_FORA_DA_REGRA: 400; LINK_INVALIDO: 400; SEM_PERMISSAO: 403; SEPARACAO_DE_FUNCOES: 403; CAMPO_INVALIDO: 400; CPF_INVALIDO: 400; MOTIVO_OBRIGATORIO: 400; CADASTRO_JA_INICIADO: 409; PROCESSO_ABERTO: 409; CLIENTE_NOVO_SEM_PEDIDO: 409; PROCESSO_EM_ANALISE: 409; CONFLITO_DE_VERSAO: 409; PROCESSO_JA_DECIDIDO: 409; PUBLICACAO_PENDENTE: 409; PUBLICACAO_FALHOU: 503; PUBLICACAO_INCERTA: 504; NAO_ENCONTRADO: 404; SERVICO_OCUPADO: 503; SERVICO_INDISPONIVEL: 503; ERRO_INTERNO: 500; RESULTADO_DESCONHECIDO: 500."

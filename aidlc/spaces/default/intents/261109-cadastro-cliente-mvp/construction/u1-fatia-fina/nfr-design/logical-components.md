@@ -28,7 +28,7 @@ flowchart LR
 
 | Componente | Papel | Onde se aplicam os padrões |
 |---|---|---|
-| Aplicação no navegador | Telas; junta a consulta de CPF | Prazos sem repetição, `idConsulta`, texto nunca como HTML |
+| Aplicação no navegador | Telas; junta a consulta de CPF; lê a sessão atual ao recarregar e ao receber 403; guarda o formulário só na memória durante novo login | Prazos sem repetição, `idConsulta`, texto nunca como HTML, perfis lidos só para o menu |
 | Servidor de interfaces | Entrega a aplicação e repassa; sem regra de negócio | Proteção contra requisição forjada, cabeçalhos, limite de corpo, `idPedido`, prazos, formato de erro |
 | Programa de negócio | Acesso, Clientes, Processos, Historico e Publicacao | Autorização, validação, limitador de senha, prazos, transações, limite de publicações |
 | PostgreSQL | Dados, sessões, tentativas e consultas | Índices e restrições, papéis, logs sem detalhe, cifra, cópias |
@@ -50,6 +50,7 @@ Publicacao é o único bloco que conhece o Kafka: expõe "publicar o cadastro ac
 |---|---|---|
 | Servidor de interfaces | Todos os usuários | Nada pela tela |
 | Programa de negócio | Todos os usuários | A aplicação carrega e mostra erro |
+| Gravação final do aceite (só ela) | Um aceite | Nada além dele; o processo fica pendente com a marca e o novo aceite resolve (NFR8.5) |
 | PostgreSQL | Todas as operações, inclusive entrar | Programas de pé, saúde em falha, volta sozinho |
 | Tópico | Só o aceite | Entrar, consultar, cadastrar, enviar e fila |
 | Cofre de segredos | Impede iniciar ou reiniciar | O que já está de pé |
@@ -64,6 +65,7 @@ Publicacao é o único bloco que conhece o Kafka: expõe "publicar o cadastro ac
 | Processador do negócio | Cálculo de senha e demais pedidos | Limite de 2 cálculos |
 | Conexões do banco (10) | Todas as operações e a limpeza | Prazo de 1 s; nenhuma transação aberta durante senha ou publicação |
 | Produtor do tópico | Aceites simultâneos | No máximo 5 publicações |
+| Linha do processo | Aceites simultâneos do mesmo processo | Marca condicionada a status e versão, sem mudar `versao` (NFR8.4) |
 
 ## Pontos únicos de falha aceitos
 

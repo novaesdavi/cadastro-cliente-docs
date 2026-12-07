@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": ["node"]
+  },
+  "include": [
+    "apps/interfaces/src/web/**/*.ts",
+    "apps/interfaces/src/web/**/*.tsx",
+    "apps/interfaces/test/web/**/*.ts",
+    "apps/interfaces/test/web/**/*.tsx"
+  ]
+}

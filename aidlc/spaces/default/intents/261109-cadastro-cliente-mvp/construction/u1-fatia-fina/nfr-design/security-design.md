@@ -13,7 +13,21 @@ Fontes: `security-requirements.md`, `performance-requirements.md`, `scalability-
 | Repasse | O servidor de interfaces repassa ao negócio apenas esse cookie, e ao navegador apenas o `Set-Cookie` dele, sem ler, guardar ou registrar o valor |
 | Entrada | Cria sempre um identificador novo e encerra o que veio no pedido, se houver |
 | Fim | Ao sair ou após 15 minutos sem uso (BR1.6), marcado no banco; sair também apaga o cookie |
-| Prazo | Conferido e renovado em um único `UPDATE` condicional, com o relógio do programa de negócio, que é substituível nos testes [assumption] |
+| Prazo | Nas operações comuns, conferido e renovado em um único `UPDATE` condicional, com o relógio do programa de negócio, que é substituível nos testes [assumption]. A leitura da sessão atual (abaixo) só confere, sem renovar |
+
+### Leitura da sessão atual (BR1.10, NFR4.3, NFR4.5)
+
+`GET /sessoes/atual` é usado pela tela ao recarregar a página, ao abrir outra aba e ao receber 403 `SEM_PERMISSAO`, para recuperar perfis e troca de senha obrigatória.
+
+| Item | Decisão |
+|---|---|
+| Prazo | **Não renova.** Usa um `SELECT` com a mesma condição de validade do `UPDATE` (não encerrada e com menos de 15 minutos desde `ultimaAtividadeEm`), sem gravar nada. Uma página aberta e sem ação da pessoa não mantém a sessão viva [assumption] |
+| Ponto de conferência | Passa pelo mesmo ponto único de autorização, com o indicador "não renova"; o único `UPDATE` de prazo fica fora desse caminho |
+| Conteúdo | Só `idUsuario`, `nome`, `perfis` e troca obrigatória; nunca o identificador da sessão nem o hash da senha |
+| Sem sessão ou vencida | 401 `SEM_SESSAO`; a tela leva ao login |
+| Valor para a autorização | **Só informa o menu.** Cada operação confere de novo o perfil no negócio (NFR4.5); o que a tela recuperou nunca substitui essa conferência |
+| Cache | `Cache-Control: no-store`, como toda resposta da API |
+| Teste | Ler a sessão atual várias vezes e conferir que `ultimaAtividadeEm` não muda e que a sessão ainda vence no prazo original; ler com a conta desativada ou perfil removido e conferir que a resposta já reflete a mudança |
 
 Nos ambientes locais, o acesso também é por HTTPS, com certificado de desenvolvimento, para o cookie se comportar como nos publicados [assumption].
 
@@ -29,7 +43,7 @@ Todas as condições valem para todo pedido que não seja `GET`, inclusive entra
 4. Corpo aceito só como `application/json`.
 5. CORS não é habilitado.
 
-A recusa responde 403 `SEM_PERMISSAO` [assumption]. Nenhum `GET` muda dados; o único efeito é renovar o prazo da sessão.
+A recusa responde 403 `SEM_PERMISSAO` [assumption]. Nenhum `GET` muda dados. Os `GET` das demais rotas renovam o prazo da sessão; a leitura da sessão atual não renova.
 
 ### Senha (NFR4.2, NFR4.14)
 
@@ -57,6 +71,8 @@ Fluxo único, para todo pedido de entrada:
 | Senha errada | Conta o erro; o quinto bloqueia | recusa |
 | Senha certa, ativa e sem bloqueio | Zera a contagem e abre a sessão | sucesso |
 
+O login tem no máximo 100 caracteres no esquema da rota; maior que isso é recusado como campo inválido, sem criar linha em `ControleDeTentativas` [assumption]. As linhas vencidas são apagadas pela limpeza de `scalability-design.md`, e o crescimento por logins inventados fica limitado por ela e pelo limitador de cálculos.
+
 Toda recusa é a mesma `CREDENCIAIS_INVALIDAS` (BR1.2) e passa pelos mesmos passos. Bloqueio já vencido recomeça a contagem (BR1.5). Se no passo 3 o cálculo usou o resultado fixo e na releitura o bloqueio já venceu ou a conta voltou a estar ativa, a entrada é recusada sem contar erro [assumption].
 
 A releitura impede que uma rajada paralela abra sessão depois que o quinto erro já bloqueou: a entrada é recusada mesmo com a senha certa. Os erros simultâneos são contados até o bloqueio.
@@ -64,7 +80,9 @@ A releitura impede que uma rajada paralela abra sessão depois que o quinto erro
 ## Autorização (NFR4.1, NFR4.5, NFR4.6)
 
 - Um único ponto no programa de negócio, antes do tratamento de cada rota, faz na ordem: sessão válida, conta ativa, troca de senha pendente e perfil (BR1.3, BR1.4, BR1.7, BR1.9).
+- **Isenção da troca de senha pendente:** a declaração de cada rota também diz se ela **exige troca de senha concluída** (padrão: exige). `GET /sessoes/atual`, `DELETE /sessoes` e `POST /senhas/troca` são declaradas como isentas, porque a primeira devolve justamente esse indicador (BR1.10) e as outras duas são o caminho para sair ou resolver a troca. As demais conferências (sessão válida, conta ativa) continuam valendo para elas. A matriz de rotas e os testes incluem um usuário com troca pendente chamando cada uma das três (deve funcionar) e uma rota comum (deve responder `TROCA_DE_SENHA_OBRIGATORIA`).
 - Cada rota **declara** os perfis permitidos. Rota sem declaração faz o programa falhar ao iniciar, então nada fica aberto por esquecimento [assumption].
+- **Perfis recuperados pela tela não são fonte de confiança** (NFR4.5): `GET /sessoes/atual` só alimenta o menu, e uma chamada direta com perfil insuficiente é recusada mesmo que a tela a ofereça. Ao receber 403 `SEM_PERMISSAO`, a tela lê a sessão atual de novo para o menu refletir a mudança de perfil.
 - As únicas rotas sem sessão são entrar e as de saúde.
 - A matriz de rota por perfil é gerada dessas declarações e comparada nos testes com a matriz esperada.
 - Até a U4, o aceite não confere quem enviou (NFR4.6). A limitação é registrada no checkpoint da fatia fina, e a U1 não vai para produção com usuários reais antes da U4.
@@ -122,6 +140,7 @@ A consulta C1 muda:
 - Corpo limitado a 32 KiB nos dois programas [assumption].
 - As regras BR2.1 e BR3.1 a BR3.4 rodam no negócio.
 - Todo SQL usa parâmetros. Nomes de coluna e de ordenação nunca vêm da entrada.
+- **Formulário guardado durante um novo login** (`functional-spec.md`, F2): os dados digitados ficam só na memória da página, sem sair dela. Nunca vão para `localStorage`, `sessionStorage`, cookie, endereço ou registro. São descartados ao enviar com sucesso, ao sair, ao fechar a página ou quando entra outro usuário (comparando `idUsuario` da nova sessão com o guardado); o CPF guardado só é consultado depois de nova entrada válida [assumption].
 - O React mostra os textos como texto; inserir HTML cru é proibido por regra do linter.
 - Cabeçalhos das interfaces: `Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`. Respostas da API levam `Cache-Control: no-store`.
 
@@ -132,7 +151,8 @@ A consulta C1 muda:
 | Migração | Alterar o esquema; usado só na publicação |
 | Aplicação | Ler e gravar os dados de que precisa; em `RegistroHistorico`, **só ler e acrescentar**; sem alterar o esquema |
 | Carga externa | Ler e criar contas e perfis; **`UPDATE` só nas colunas** `login`, `nome`, `email`, `perfis` e `situacao` (ou nas tabelas de perfil equivalentes); sem acesso às demais tabelas |
-| Recuperação | Ler processos, atualizar só `publicacaoIncerta` e encerrar sessões |
+| Redefinição de senha inicial | Só após restauração (`reliability-design.md`, passo 6): `UPDATE` das colunas `senhaProtegida` e `senhaTemporaria` de uma conta, com uso registrado; assumido por pessoa autorizada, nunca pela aplicação ou pela carga |
+| Recuperação | Ler processos, atualizar só `publicacaoIncerta` e encerrar sessões. O privilégio por coluna não restringe por valor de linha: **quem garante** que só processos em Enviado para Backoffice recebem a marca (NFR8.4) é o roteiro, com a condição de status no próprio `UPDATE`; um teste do roteiro confere que um processo aceito não é marcado |
 
 O privilégio por coluna do PostgreSQL vale também em `INSERT ... ON CONFLICT DO UPDATE`. Assim, o banco impede a carga de alterar `senhaProtegida`, `senhaTemporaria`, `tentativasErradas` e `bloqueadoAte` de conta existente; ela só define a senha inicial ao criar a conta. Um teste confere que o banco recusa cada uma dessas alterações.
 
@@ -150,6 +170,7 @@ Banco e tópico sem acesso público; o negócio só recebe das interfaces e do m
 |---|---|
 | Consulta de CPF | `POST /clientes/consultas` no lugar de `GET /clientes?cpf=` |
 | Esquema de segurança | O cookie se chama `__Host-sessao` |
+| Leitura da sessão atual | `GET /sessoes/atual` é entregue na U1 (já prevista no contrato para a U2), sem renovar o prazo; o aviso antes do fim continua na U2 |
 | Pedidos que não são `GET` | Exigem `X-Requisicao: interface` e `Origin` do sistema, entre navegador e interfaces |
 | Códigos novos de `Erro` | `SERVICO_OCUPADO`, `SERVICO_INDISPONIVEL`, `ERRO_INTERNO` e `RESULTADO_DESCONHECIDO`, com os status e a classificação das rotas em "Contrato de erro" de `reliability-design.md`. Só acrescentam |
 

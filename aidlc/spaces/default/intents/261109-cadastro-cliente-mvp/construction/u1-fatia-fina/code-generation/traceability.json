@@ -1,0 +1,800 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-fatia-fina",
+  "upstream_ids": [
+    "AC1.1.1",
+    "AC1.1.2",
+    "AC1.1.3",
+    "AC1.1.4",
+    "AC1.1.5",
+    "AC1.1.6",
+    "AC1.4.1",
+    "AC1.4.2",
+    "AC1.4.3",
+    "AC1.4.4",
+    "AC1.5.1",
+    "AC1.5.2",
+    "AC1.5.3",
+    "AC1.5.4",
+    "AC2.1.1",
+    "AC2.1.2",
+    "AC2.1.3",
+    "AC2.1.4",
+    "AC2.1.5",
+    "AC2.2.1",
+    "AC2.2.2",
+    "AC2.2.3",
+    "AC2.2.4",
+    "AC3.1.1",
+    "AC3.1.2",
+    "AC3.1.3",
+    "AC3.1.4",
+    "AC3.1.5",
+    "AC4.1.1",
+    "AC4.1.2",
+    "AC4.1.3",
+    "AC4.1.4",
+    "AC4.2.1",
+    "AC4.2.2",
+    "AC4.2.3",
+    "AC4.2.4",
+    "AC6.3.1",
+    "AC5.2.1",
+    "AC5.2.2",
+    "AC5.2.3",
+    "AC5.2.4",
+    "AC6.1.1",
+    "AC6.1.2",
+    "AC6.1.3",
+    "AC6.1.4",
+    "AC6.3.2",
+    "AC6.3.3",
+    "AC6.3.4",
+    "AC9.1.1",
+    "AC9.1.2",
+    "AC9.1.3",
+    "NFR3.1",
+    "NFR3.4",
+    "NFR3.2",
+    "NFR4.2",
+    "NFR3.3",
+    "NFR3.5",
+    "NFR1.1",
+    "NFR4.1",
+    "NFR7.3",
+    "NFR4.3",
+    "NFR4.4",
+    "NFR4.5",
+    "NFR4.6",
+    "NFR4.7",
+    "NFR4.8",
+    "NFR4.9",
+    "NFR4.10",
+    "NFR4.11",
+    "NFR4.13",
+    "NFR4.14",
+    "NFR4.15",
+    "NFR4.12",
+    "NFR5.1",
+    "NFR6.1",
+    "NFR6.2",
+    "NFR6.3",
+    "NFR1.2",
+    "NFR1.3",
+    "NFR1.4",
+    "NFR2.1",
+    "NFR2.3",
+    "NFR2.6",
+    "NFR2.2",
+    "NFR2.4",
+    "NFR2.5",
+    "NFR8.4",
+    "NFR8.1",
+    "NFR8.2",
+    "NFR8.3",
+    "NFR8.5",
+    "NFR7.6",
+    "NFR2.7",
+    "NFR2.8",
+    "BR2.2",
+    "BR2.5",
+    "BR2.6",
+    "BR4.2",
+    "BR1.1",
+    "BR1.2",
+    "BR1.3",
+    "BR1.4",
+    "BR1.10",
+    "BR1.5",
+    "BR1.6",
+    "BR1.7",
+    "BR1.8",
+    "BR1.9",
+    "BR2.1",
+    "BR2.3",
+    "BR2.4",
+    "BR4.5",
+    "BR3.1",
+    "BR3.2",
+    "BR3.3",
+    "BR3.4",
+    "BR3.5",
+    "BR4.4",
+    "BR4.1",
+    "BR4.3",
+    "BR4.6",
+    "BR4.7",
+    "BR4.8",
+    "BR5.1",
+    "BR6.6",
+    "BR5.3",
+    "BR5.2",
+    "BR6.5",
+    "BR6.1",
+    "BR6.2",
+    "BR6.3",
+    "BR6.4"
+  ],
+  "coverage": [
+    {
+      "id": "AC1.1.1",
+      "status": "OK",
+      "target": "apps/negocio/src/acesso/servico.ts"
+    },
+    {
+      "id": "AC1.1.2",
+      "status": "OK",
+      "target": "apps/negocio/src/acesso/servico.ts"
+    },
+    {
+      "id": "AC1.1.3",
+      "status": "OK",
+      "target": "apps/interfaces/src/web/App.tsx"
+    },
+    {
+      "id": "AC1.1.4",
+      "status": "OK",
+      "target": "apps/negocio/src/acesso/servico.ts"
+    },
+    {
+      "id": "AC1.1.5",
+      "status": "OK",
+      "target": "apps/negocio/src/acesso/servico.ts"
+    },
+    {
+      "id": "AC1.1.6",
+      "status": "OK",
+      "target": "apps/negocio/src/acesso/servico.ts"
+    },
+    {
+      "id": "AC1.4.1",
+      "status": "OK",
+      "target": "apps/negocio/src/api/servidor.ts"
+    },
+    {
+      "id": "AC1.4.2",
+      "status": "OK",
+      "target": "apps/negocio/src/api/servidor.ts"
+    },
+    {
+      "id": "AC1.4.3",
+      "status": "OK",
+      "target": "apps/interfaces/src/web/App.tsx"
+    },
+    {
+      "id": "AC1.4.4",
+      "status": "OK",
+      "target": "apps/negocio/src/api/servidor.ts"
+    },
+    {
+      "id": "AC1.5.1",
+      "status": "N/A",
+      "target": "entregue por u4-devolucao-e-decisao"
+    },
+    {
+      "id": "AC1.5.2",
+      "status": "N/A",
+      "target": "entregue por u4-devolucao-e-decisao"
+    },
+    {
+      "id": "AC1.5.3",
+      "status": "N/A",
+      "target": "entregue por u4-devolucao-e-decisao"
+    },
+    {
+      "id": "AC1.5.4",
+      "status": "N/A",
+      "target": "entregue por u4-devolucao-e-decisao"
+    },
+    {
+      "id": "AC2.1.1",
+      "status": "OK",
+      "target": "apps/interfaces/src/web/paginas/Consulta.tsx"
+    },
+    {
+      "id": "AC2.1.2",
+      "status": "OK",
+      "target": "packages/contratos/src/cpf.ts"
+    },
+    {
+      "id": "AC2.1.3",
+      "status": "OK",
+      "target": "apps/interfaces/src/web/paginas/Consulta.tsx"
+    },
+    {
+      "id": "AC2.1.4",
+      "status": "OK",
+      "target": "apps/negocio/src/clientes/servico.ts"
+    },
+    {
+      "id": "AC2.1.5",
+      "status": "OK",
+      "target": "apps/negocio/src/clientes/servico.ts"
+    },
+    {
+      "id": "AC2.2.1",
+      "status": "OK",
+      "target": "apps/interfaces/src/web/paginas/Consulta.tsx"
+    },
+    {
+      "id": "AC2.2.2",
+      "status": "OK",
+      "target": "apps/interfaces/src/web/paginas/Consulta.tsx"
+    },
+    {
+      "id": "AC2.2.3",
+      "status": "OK",
+      "target": "apps/interfaces/src/web/paginas/Consulta.tsx"
+    },
+    {
+      "id": "AC2.2.4",
+      "status": "OK",
+      "target": "apps/interfaces/src/web/paginas/Consulta.tsx"
+    },
+    {
+      "id": "AC3.1.1",
+      "status": "OK",
+      "target": "packages/contratos/src/validacao.ts"
+    },
+    {
+      "id": "AC3.1.2",
+      "status": "OK",
+      "target": "packages/contratos/src/validacao.ts"
+    },
+    {
+      "id": "AC3.1.3",
+      "status": "OK",
+      "target": "packages/contratos/src/validacao.ts"
+    },
+    {
+      "id": "AC3.1.4",
+      "status": "OK",
+      "target": "packages/contratos/src/validacao.ts"
+    },
+    {
+      "id": "AC3.1.5",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "AC4.1.1",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "AC4.1.2",
+      "status": "OK",
+      "target": "apps/interfaces/src/web/paginas/Cadastro.tsx"
+    },
+    {
+      "id": "AC4.1.3",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "AC4.1.4",
+      "status": "OK",
+      "target": "packages/contratos/src/validacao.ts"
+    },
+    {
+      "id": "AC4.2.1",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "AC4.2.2",
+      "status": "OK",
+      "target": "apps/negocio/src/api/servidor.ts"
+    },
+    {
+      "id": "AC4.2.3",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "AC4.2.4",
+      "status": "OK",
+      "target": "apps/negocio/src/api/servidor.ts"
+    },
+    {
+      "id": "AC6.3.1",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "AC5.2.1",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "AC5.2.2",
+      "status": "N/A",
+      "target": "entregue por u5-pedidos"
+    },
+    {
+      "id": "AC5.2.3",
+      "status": "N/A",
+      "target": "entregue por u5-pedidos"
+    },
+    {
+      "id": "AC5.2.4",
+      "status": "N/A",
+      "target": "entregue por u5-pedidos"
+    },
+    {
+      "id": "AC6.1.1",
+      "status": "OK",
+      "target": "apps/negocio/src/publicacao/mensagem.ts"
+    },
+    {
+      "id": "AC6.1.2",
+      "status": "OK",
+      "target": "apps/negocio/src/publicacao/mensagem.ts"
+    },
+    {
+      "id": "AC6.1.3",
+      "status": "OK",
+      "target": "apps/negocio/src/publicacao/servico.ts"
+    },
+    {
+      "id": "AC6.1.4",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "AC6.3.2",
+      "status": "OK",
+      "target": "apps/interfaces/src/web/paginas/Processo.tsx"
+    },
+    {
+      "id": "AC6.3.3",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "AC6.3.4",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "AC9.1.1",
+      "status": "N/A",
+      "target": "entregue por u7-falha-e-status"
+    },
+    {
+      "id": "AC9.1.2",
+      "status": "N/A",
+      "target": "entregue por u7-falha-e-status"
+    },
+    {
+      "id": "AC9.1.3",
+      "status": "N/A",
+      "target": "entregue por u7-falha-e-status"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "N/A",
+      "target": "meta de 2 s em 95% das ações comprovada só pelo teste de carga (NFR3.4), não executado aqui; prazos e índices implementados"
+    },
+    {
+      "id": "NFR3.4",
+      "status": "N/A",
+      "target": "teste de carga é gate de produção em homologação (cicd-pipeline.md); não faz parte desta geração de código"
+    },
+    {
+      "id": "NFR3.2",
+      "status": "N/A",
+      "target": "meta de 2 s na entrada comprovada só pelo teste de carga (NFR3.4), não executado aqui; Argon2id e limitador implementados"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "apps/negocio/src/acesso/senha.ts"
+    },
+    {
+      "id": "NFR3.3",
+      "status": "OK",
+      "target": "apps/negocio/src/publicacao/servico.ts"
+    },
+    {
+      "id": "NFR3.5",
+      "status": "N/A",
+      "target": "meta de 1 s na leitura da sessão comprovada só pelo teste de carga (NFR3.4), não executado aqui"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "N/A",
+      "target": "meta comprovada só pelo teste de carga em homologação (NFR3.4), que não é executado na geração de código; sem fila nem cache no código"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "apps/negocio/src/api/servidor.ts"
+    },
+    {
+      "id": "NFR7.3",
+      "status": "OK",
+      "target": "apps/negocio/src/api/servidor.ts"
+    },
+    {
+      "id": "NFR4.3",
+      "status": "OK",
+      "target": "apps/negocio/src/acesso/servico.ts"
+    },
+    {
+      "id": "NFR4.4",
+      "status": "OK",
+      "target": "apps/negocio/src/acesso/servico.ts"
+    },
+    {
+      "id": "NFR4.5",
+      "status": "OK",
+      "target": "apps/negocio/src/api/servidor.ts"
+    },
+    {
+      "id": "NFR4.6",
+      "status": "N/A",
+      "target": "limitação conhecida da U1; separação de funções entregue por u4-devolucao-e-decisao"
+    },
+    {
+      "id": "NFR4.7",
+      "status": "OK",
+      "target": "apps/negocio/src/api/servidor.ts"
+    },
+    {
+      "id": "NFR4.8",
+      "status": "OK",
+      "target": "packages/contratos/src/servidor/ambiente.ts"
+    },
+    {
+      "id": "NFR4.9",
+      "status": "OK",
+      "target": "apps/negocio/src/api/servidor.ts"
+    },
+    {
+      "id": "NFR4.10",
+      "status": "OK",
+      "target": "packages/contratos/src/servidor/registro.ts"
+    },
+    {
+      "id": "NFR4.11",
+      "status": "OK",
+      "target": "infra/terraform/ecs.tf"
+    },
+    {
+      "id": "NFR4.13",
+      "status": "OK",
+      "target": "infra/terraform/rede.tf"
+    },
+    {
+      "id": "NFR4.14",
+      "status": "OK",
+      "target": "apps/negocio/src/comum/vagas.ts"
+    },
+    {
+      "id": "NFR4.15",
+      "status": "OK",
+      "target": "apps/negocio/src/operacao/contas.ts"
+    },
+    {
+      "id": "NFR4.12",
+      "status": "N/A",
+      "target": "auditoria de dependências é passo da CI (etapa CI Pipeline), fora desta geração de código"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "apps/negocio/src/historico/servico.ts"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "N/A",
+      "target": "análise da LGPD segue pendente e sem responsável; no MVP não há mascaramento, prazo de guarda nem exclusão"
+    },
+    {
+      "id": "NFR6.2",
+      "status": "OK",
+      "target": "infra/terraform/dados.tf"
+    },
+    {
+      "id": "NFR6.3",
+      "status": "OK",
+      "target": "apps/negocio/src/operacao/contas.ts"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "infra/terraform/ecs.tf"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "infra/terraform/medicao.tf"
+    },
+    {
+      "id": "NFR1.4",
+      "status": "OK",
+      "target": "apps/negocio/src/acesso/repositorio.ts"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "infra/terraform/medicao.tf"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "N/A",
+      "target": "o tempo de restauração é medido no teste de restauração em homologação (gate de produção em cicd-pipeline.md); não executado aqui"
+    },
+    {
+      "id": "NFR2.6",
+      "status": "OK",
+      "target": "apps/negocio/src/publicacao/publicador-kafka.ts"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "infra/terraform/dados.tf"
+    },
+    {
+      "id": "NFR2.4",
+      "status": "OK",
+      "target": "apps/negocio/src/comum/identificadores.ts"
+    },
+    {
+      "id": "NFR2.5",
+      "status": "OK",
+      "target": "apps/negocio/src/operacao/topico.ts"
+    },
+    {
+      "id": "NFR8.4",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/repositorio.ts"
+    },
+    {
+      "id": "NFR8.1",
+      "status": "OK",
+      "target": "apps/negocio/src/publicacao/publicador-kafka.ts"
+    },
+    {
+      "id": "NFR8.2",
+      "status": "OK",
+      "target": "apps/negocio/src/publicacao/publicador-kafka.ts"
+    },
+    {
+      "id": "NFR8.3",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "NFR8.5",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "NFR7.6",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "NFR2.7",
+      "status": "OK",
+      "target": "apps/negocio/src/banco/banco.ts"
+    },
+    {
+      "id": "NFR2.8",
+      "status": "OK",
+      "target": "infra/terraform/ecs.tf"
+    },
+    {
+      "id": "BR2.2",
+      "status": "OK",
+      "target": "apps/negocio/src/clientes/servico.ts"
+    },
+    {
+      "id": "BR2.5",
+      "status": "OK",
+      "target": "apps/interfaces/src/web/paginas/Consulta.tsx"
+    },
+    {
+      "id": "BR2.6",
+      "status": "OK",
+      "target": "apps/interfaces/src/web/paginas/Consulta.tsx"
+    },
+    {
+      "id": "BR4.2",
+      "status": "OK",
+      "target": "apps/interfaces/src/web/paginas/Cadastro.tsx"
+    },
+    {
+      "id": "BR1.1",
+      "status": "OK",
+      "target": "apps/negocio/src/acesso/servico.ts"
+    },
+    {
+      "id": "BR1.2",
+      "status": "OK",
+      "target": "apps/negocio/src/acesso/servico.ts"
+    },
+    {
+      "id": "BR1.3",
+      "status": "OK",
+      "target": "apps/negocio/src/api/servidor.ts"
+    },
+    {
+      "id": "BR1.4",
+      "status": "OK",
+      "target": "apps/negocio/src/acesso/servico.ts"
+    },
+    {
+      "id": "BR1.10",
+      "status": "OK",
+      "target": "apps/interfaces/src/web/App.tsx"
+    },
+    {
+      "id": "BR1.5",
+      "status": "OK",
+      "target": "apps/negocio/src/acesso/servico.ts"
+    },
+    {
+      "id": "BR1.6",
+      "status": "OK",
+      "target": "apps/negocio/src/acesso/servico.ts"
+    },
+    {
+      "id": "BR1.7",
+      "status": "OK",
+      "target": "apps/negocio/src/api/servidor.ts"
+    },
+    {
+      "id": "BR1.8",
+      "status": "OK",
+      "target": "apps/negocio/src/api/servidor.ts"
+    },
+    {
+      "id": "BR1.9",
+      "status": "OK",
+      "target": "apps/negocio/src/acesso/servico.ts"
+    },
+    {
+      "id": "BR2.1",
+      "status": "OK",
+      "target": "packages/contratos/src/cpf.ts"
+    },
+    {
+      "id": "BR2.3",
+      "status": "OK",
+      "target": "apps/negocio/src/clientes/servico.ts"
+    },
+    {
+      "id": "BR2.4",
+      "status": "OK",
+      "target": "apps/negocio/src/clientes/servico.ts"
+    },
+    {
+      "id": "BR4.5",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/repositorio.ts"
+    },
+    {
+      "id": "BR3.1",
+      "status": "OK",
+      "target": "packages/contratos/src/validacao.ts"
+    },
+    {
+      "id": "BR3.2",
+      "status": "OK",
+      "target": "packages/contratos/src/validacao.ts"
+    },
+    {
+      "id": "BR3.3",
+      "status": "OK",
+      "target": "packages/contratos/src/validacao.ts"
+    },
+    {
+      "id": "BR3.4",
+      "status": "OK",
+      "target": "packages/contratos/src/validacao.ts"
+    },
+    {
+      "id": "BR3.5",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "BR4.4",
+      "status": "OK",
+      "target": "packages/contratos/src/validacao.ts"
+    },
+    {
+      "id": "BR4.1",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "BR4.3",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "BR4.6",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "BR4.7",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "BR4.8",
+      "status": "OK",
+      "target": "apps/negocio/src/api/servidor.ts"
+    },
+    {
+      "id": "BR5.1",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "BR6.6",
+      "status": "OK",
+      "target": "apps/negocio/src/historico/servico.ts"
+    },
+    {
+      "id": "BR5.3",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/repositorio.ts"
+    },
+    {
+      "id": "BR5.2",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "BR6.5",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "id": "BR6.1",
+      "status": "OK",
+      "target": "apps/negocio/src/publicacao/mensagem.ts"
+    },
+    {
+      "id": "BR6.2",
+      "status": "OK",
+      "target": "apps/negocio/src/publicacao/mensagem.ts"
+    },
+    {
+      "id": "BR6.3",
+      "status": "OK",
+      "target": "apps/negocio/src/publicacao/servico.ts"
+    },
+    {
+      "id": "BR6.4",
+      "status": "OK",
+      "target": "apps/negocio/src/processos/servico.ts"
+    }
+  ]
+}

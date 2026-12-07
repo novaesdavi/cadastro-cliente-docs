@@ -2,51 +2,85 @@
 
 ## Fontes e limites
 
-O processo segue `team.md`: testes, tipos, formatador e linter executam em CI antes do merge; publicações de ambiente são manuais; produção exige aprovação de quem conduz o PRD, ainda sem nome; durante o congelamento de dezembro e início de janeiro só correções urgentes podem ser publicadas com aprovação. A unidade escolheu Terraform, ECS/Fargate, RDS PostgreSQL e MSK Serverless em `sa-east-1`. Os gates e a recuperação também respeitam `performance-design.md`, `security-design.md`, `scalability-design.md`, `reliability-design.md`, `observability-design.md`, `logical-components.md`, `functional-spec.md`, `components.md` e `contract-summary.md`.
+O processo segue `team.md`: testes, tipos, formatador e linter rodam em CI antes do merge; a publicação de cada ambiente é manual; produção exige aprovação de quem conduz o PRD, ainda sem nome; no congelamento de dezembro e início de janeiro só se publicam correções urgentes aprovadas. A unidade usa Terraform, ECS/Fargate, RDS PostgreSQL e MSK Serverless em `sa-east-1`. Os gates e a recuperação respeitam `performance-design.md`, `security-design.md`, `scalability-design.md`, `reliability-design.md`, `observability-design.md`, `logical-components.md`, `functional-spec.md`, `components.md` e `contract-summary.md`.
 
-Esta etapa define o fluxo e seus controles, não escolhe o provedor de CI nem implementa arquivos de pipeline. O provedor, a plataforma de repositório e os papéis IAM de CI serão definidos em CI Pipeline. A CI verifica e prepara artefatos, mas não publica automaticamente em nenhum ambiente.
+Esta etapa define o fluxo e os controles; não escolhe o provedor de CI nem escreve arquivos de pipeline. Provedor, repositório e papéis IAM da CI ficam para CI Pipeline. A CI verifica e prepara artefatos, e não publica em nenhum ambiente.
 
 ## Fluxo de integração contínua
 
-1. Validar formatação (`Prettier`), lint (`ESLint`) e tipos estritos TypeScript.
-2. Executar testes unitários e de integração; manter cobertura de linhas igual ou superior a 80% (NFR9.1).
-3. Executar auditoria de dependências e verificação de segredos; a CI falha em vulnerabilidades críticas (NFR4.12).
-4. Construir as imagens separadas de interfaces e negócio, aplicar tags imutáveis de versão/commit e publicar no ECR apenas após os testes.
-5. Validar Terraform (`fmt`, `validate`) e gerar um plano para revisão. Não executar `apply` automaticamente.
-6. Bloquear o merge quando verificações, cobertura ou auditoria obrigatórias falharem.
+1. Validar formatação (Prettier), lint (ESLint, incluída a proibição de HTML cru) e tipos estritos.
+2. Testes unitários e de integração, com cobertura de linhas de pelo menos 80% (NFR9.1), incluídas as permissões negadas do banco.
+3. Auditoria de dependências e verificação de segredos; falha com vulnerabilidade crítica (NFR4.12).
+4. Construir as imagens de interfaces, negócio e rotinas de operação, com tag imutável por commit. A publicação no ECR acontece só depois dos testes, na execução do ramo principal.
+5. Terraform `fmt` e `validate`; gerar o plano para revisão, sem `apply` automático.
+6. Bloquear o merge quando qualquer verificação obrigatória falhar.
 
 ## Publicação manual por ambiente
 
 | Stage | Ação | Gate |
 |---|---|---|
-| Selecionar versão | Escolher imagens imutáveis aprovadas e revisão Terraform | Operador confirma commit e ambiente alvo |
-| Planejar infraestrutura | Executar `terraform plan` no workspace/estado do ambiente e revisar alterações destrutivas ou de rede | Aprovação manual antes de `apply` |
-| Aplicar infraestrutura | Operador autorizado executa `terraform apply` para o ambiente selecionado | Não executar em paralelo no mesmo estado; registrar quem aprovou e aplicou |
-| Publicar aplicação | Atualizar as definições ECS para as imagens aprovadas; o ALB só encaminha para tarefas saudáveis | Operador confere health checks e fumaça funcional |
-| Verificação | Exercitar login, consulta, cadastro, fila e aceite/publicação conforme ambiente e unidade disponível | Interromper promoção se houver erro, health check falhar ou métricas piorarem |
-| Produção | Publicar somente após aprovação manual de quem conduz o PRD e confirmação de prontidão operacional | A pessoa aprovadora ainda não foi nomeada; sem ela, produção permanece bloqueada |
+| 1. Selecionar versão | Escolher imagens imutáveis aprovadas e a revisão do Terraform | Operador confirma commit e ambiente |
+| 2. Infraestrutura | `terraform plan` do ambiente, revisão e `apply` | Aprovação manual do plano, com atenção a mudanças destrutivas e de rede; no primeiro ambiente publicado, custo estimado e modelo de MSK confirmados; um `apply` por vez |
+| 3. Preparo inicial (só na primeira vez) | Gravar certificados internos nos segredos; tarefa de preparo do banco (papéis) | Tarefas encerradas com sucesso |
+| 4. Tópico | Tarefa avulsa cria, configura e descreve o tópico | Partições, retenção e réplicas conferidas e registradas |
+| 5. Migrações | Tarefa avulsa com o papel Migração, antes de qualquer tráfego para a versão nova | Sucesso; compatível com a versão anterior |
+| 6. Aplicação | Atualizar as definições de tarefa: primeiro o negócio, depois as interfaces | Tarefas `HEALTHY`, serviço estável e `/saude` dos dois em 200; sem isso, o circuit breaker reverte |
+| 7. Contas (primeira vez e atualizações) | Carga externa pelo acesso temporário auditado | Antes da primeira carga: calibração do Argon2id aprovada |
+| 8. Verificação | Fumaça conforme o ambiente (abaixo) | Parar a promoção com erro, saúde falhando ou métrica pior |
 
-Homologação e produção são acionadas manualmente por decisão da equipe; não há promoção automática após merge. Cada ambiente deve ter estado Terraform, variáveis, IAM e segredos isolados. Dados pessoais de produção não são copiados para ambientes não produtivos.
+Na primeira vez, os serviços são criados sem tarefas em execução e só recebem tarefas depois dos passos 3 a 5.
+
+### Fumaça por ambiente
+
+| Ambiente | O que se executa |
+|---|---|
+| Homologação | Jornada completa com dados fictícios: entrar, consultar, cadastrar, enviar, abrir a fila, aceitar e confirmar a publicação no tópico (leitura com a identidade de recuperação) |
+| Produção | **Sem escrita e sem publicação:** página inicial por HTTPS com certificado válido; `GET /processos` sem sessão recusado com 401; `/saude` fora do verificador respondendo 404; verificador registrando os dois programas disponíveis; health checks do ECS e alvo do balanceador saudáveis |
+
+Em produção não se cria cliente de teste: o histórico não se apaga e as áreas leem o tópico.
+
+### Gate de produção
+
+Produção só é publicada com **todos** os itens, registrados:
+
+| Item | Origem |
+|---|---|
+| U4 entregue. A U1 não vai para produção com usuários reais antes da U4 | NFR4.6 |
+| Teste de carga aprovado em homologação com o dimensionamento de produção, MSK real, 1.000 cadastros fictícios e as condições de `performance-design.md`, antes da primeira produção | NFR3.4 |
+| Amostras do teste de carga também para a leitura da sessão atual (até 1 s) e a fila com remetente (até 2 s) | NFR3.5 |
+| Testes de aceites simultâneos nas duas ordens, de gravação final derrubada depois da publicação confirmada e de publicação confirmada entre 9 e 10 s | NFR8.4, NFR8.5 |
+| Calibração do Argon2id (até 150 ms por cálculo) e teste da rajada de entradas, antes da primeira carga de contas | NFR3.2, NFR4.14 |
+| Restauração testada, com o tempo medido, antes da primeira produção e dentro dos últimos 6 meses | NFR2.2, NFR2.3 |
+| Teste de logs sem dados pessoais, incluídos os do banco | NFR4.10 |
+| Evidência, feita em homologação, do teste das rotas `/saude` no listener (404 fora do verificador, sem contornar a regra por maiúsculas, barra final ou codificação) e do teste de TLS com validação do certificado interno | NFR4.1, NFR4.7 |
+| Teste de redefinição de senha inicial em conta fictícia, com o evento de registro sem dados pessoais | NFR4.15 |
+| Réplicas sincronizadas, líder não sincronizado e tolerância à perda de um nó comprovados | NFR8.1 |
+| Áreas consumidoras, caminho de rede e contrato C2 definidos | C2 |
+| Pendência da LGPD registrada, com a situação conhecida por quem aprova | NFR6.1 |
+| Aprovação de quem conduz o PRD e responsáveis operacionais nomeados | `team.md` |
+
+Sem a pessoa aprovadora nomeada, produção continua bloqueada. Homologação e produção são acionadas manualmente, sem promoção automática após o merge. Cada ambiente tem estado, variáveis, IAM e segredos próprios. Dados de produção nunca vão para outros ambientes (NFR6.3).
 
 ## Implantação, estratégia e segredos
 
-- ECS executa revisão imutável da tarefa e a troca é controlada pelo health check do ALB. Com uma tarefa por serviço, a estratégia inicial é substituir a tarefa e manter a versão anterior disponível para rollback; não há blue/green nem canary automatizado.
-- A publicação manual pode ocorrer fora do horário comercial; respeitar o congelamento de mudanças do fim do ano e sua exceção para correção urgente aprovada.
-- Os segredos são obtidos em runtime do Secrets Manager pelas funções das tarefas. CI usa federação/assunção de papel IAM temporário; nenhuma chave AWS permanente, senha, token ou valor secreto é incorporado ao código, imagem, log, variável versionada ou estado/plano Terraform.
-- Migrações PostgreSQL são executadas como etapa explicitamente revisada antes de direcionar tráfego à versão nova. Mudanças devem manter compatibilidade com a versão anterior durante a janela de rollback; migração destrutiva exige plano de recuperação aprovado.
-- A alteração do tópico e do esquema C2 é coordenada com os consumidores externos. Terraform não remove tópicos nem dados persistentes em rollback de aplicação.
+- Cada serviço ECS troca a tarefa com mínimo saudável de 100% e máximo de 200%, circuit breaker com reversão e `stopTimeout` de 30 s. O critério de saúde é o health check de contêiner em `/saude/vivo` nos dois serviços; nas interfaces, também o alvo do balanceador. O negócio não está atrás do balanceador. Não há blue/green nem canary.
+- Publicar fora do horário da meta quando possível: a troca do negócio pode causar alguns segundos de erros enquanto o DNS atualiza.
+- Respeitar o congelamento do fim do ano e a exceção para correção urgente aprovada.
+- Segredos são lidos em tempo de execução. A CI assume um papel IAM temporário; nenhuma chave permanente, senha ou token entra em código, imagem, log, variável versionada, estado ou plano do Terraform.
+- Migração destrutiva exige plano de recuperação aprovado.
+- Mudanças no tópico ou no esquema C2 são combinadas com os consumidores.
 
 ## Rollback
 
-1. Interromper a promoção manual e manter o tráfego na última revisão saudável, se disponível.
-2. Restaurar a definição ECS e as imagens imutáveis anteriores; verificar `/saude/vivo`, `/saude` e as jornadas de fumaça.
-3. Se a mudança Terraform causou a falha, reverter à revisão de configuração aprovada anterior, gerar e revisar novo `terraform plan`, então aplicar manualmente.
-4. Não remover nem recriar RDS, tópicos, estado Terraform ou dados persistentes como rollback rotineiro. Se houve alteração de dados incompatível ou perda do banco, seguir a restauração e reconciliação de `reliability-design.md`; validar os registros e a saúde antes de liberar o uso.
-5. Registrar versão anterior/nova, ambiente, aprovador, operador, resultado da verificação e ação tomada; executar revisão posterior quando houver impacto.
+1. Parar a promoção. O circuit breaker já mantém ou restaura a última revisão estável quando a tarefa nova não fica saudável.
+2. Se o problema aparecer depois, voltar às definições de tarefa e imagens anteriores, o negócio e as interfaces na ordem compatível com o contrato C1; conferir health checks, `/saude` e a fumaça do ambiente (em produção, só a fumaça sem escrita).
+3. Se a causa for o Terraform, voltar à revisão aprovada, revisar novo `plan` e aplicar manualmente.
+4. Não remover nem recriar banco, cluster, tópico, estado ou dados como rollback de rotina. Com alteração incompatível ou perda de dados, seguir a restauração de `reliability-design.md` e os passos de `infrastructure-specification.md` antes de liberar o uso.
+5. Registrar versões, ambiente, quem aprovou, quem operou, resultado e ação; revisar depois quando houver impacto.
 
 ## Assumptions & Open Questions
 
-- Provedor de CI, plataforma de repositório, ambientes AWS existentes e padrão de aprovação automatizada ainda não foram definidos.
-- O responsável que conduz o PRD e aprova produção continua sem nome; sua aprovação é condição para publicar em produção.
-- O período exato do congelamento de mudanças segue a decisão registrada em `team.md` (dezembro e início de janeiro); confirmar calendário anual com quem aprova.
-- Definir o plano de compatibilidade e rollback das migrações na etapa de CI Pipeline.
+- Provedor de CI e plataforma de repositório ainda não definidos.
+- Quem conduz o PRD e aprova produção continua sem nome.
+- Confirmar o calendário anual do congelamento (`team.md`) com quem aprova.
+- Plano de compatibilidade e rollback das migrações: detalhar em CI Pipeline.

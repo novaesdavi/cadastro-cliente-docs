@@ -18,6 +18,11 @@ Para o volume da U1 não há cache de dados, fila de processamento nem réplica 
 
 São limites de projeto para achar onde está a demora, não metas separadas de aprovação [assumption]. Na consulta de CPF, as duas chamadas somam no mesmo orçamento.
 
+## Leitura da sessão atual e fila com remetente (NFR3.5)
+
+- **Leitura da sessão atual** (`GET /sessoes/atual`, BR1.10): meta de até 1 segundo em 95% das vezes. É uma leitura só, por chave (`Sessao(idSessao)`) com a conta e os perfis do usuário, sem gravação (não renova o prazo, `security-design.md`) e sem cálculo de senha, então cabe com folga no orçamento de 100 ms de sessão e perfil mais o repasse. Roda a cada recarga de página e a cada 403, volume pequeno para 20 usuários [assumption].
+- **Fila com o nome de quem enviou** (BR4.6): continua em **uma** consulta, com o último envio de cada processo e o nome do usuário (`Usuario(idUsuario)`) por junção, sem consulta por processo. Entra na meta de 2 segundos de NFR3.1. O índice `Envio(idProcesso, enviadoEm)` serve ao último envio, e a junção usa a chave de `Usuario`.
+
 ## Entrada (NFR3.2)
 
 O custo principal é o Argon2id (`security-design.md`). No ambiente publicado, cada cálculo precisa ficar em até 150 ms, para a rajada de 20 entradas caber no limitador [assumption]. Os parâmetros não descem abaixo dos definidos lá; se o tempo não couber, aumenta-se o processador. A conferência é feita antes da primeira carga de contas.
@@ -70,6 +75,7 @@ Arquivos gerados pelo Vite com nome com resumo do conteúdo, cache longo e compr
 - A consulta de CPF é medida como um grupo com as duas chamadas.
 - Um roteiro Playwright, durante a carga, mede pelo menos 30 vezes cada ação, da ação até a tela.
 - Aprovação: percentil 95 até 2 s (ações de NFR3.1 e entrada) e até 3 s (aceite), nas duas medições.
+- Amostras da leitura da sessão atual (mínimo de 200, em recargas simuladas e a cada 403) e da fila com remetente; aprovação: leitura da sessão até 1 s e fila até 2 s, no percentil 95 (NFR3.5).
 - À parte: 20 entradas disparadas ao mesmo tempo, repetidas 10 vezes; nenhuma recebe `SERVICO_OCUPADO` e 95% respondem em até 2 s [assumption].
 - À parte: tópico sem resposta, para conferir o fim do aceite dentro dos prazos.
 

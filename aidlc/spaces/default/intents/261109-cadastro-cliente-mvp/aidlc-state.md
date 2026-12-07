@@ -57,11 +57,28 @@
 
 
 
-- **Active Unit**: u1-fatia-fina
 
-- **Unit Stage**: infrastructure-design
 
-- **Unit State**: in-progress
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+- **Construction Verification Command**: npm run verificar && node scripts/verificar-esqueleto.mjs --topico-simulado
 
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
@@ -123,7 +140,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-12-01T00:22:02Z
+- **Last Updated**: 2026-12-07T02:04:43Z
 
 ## Session Resume Point
 - **Last Completed Stage**: delivery-planning

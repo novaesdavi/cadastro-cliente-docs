@@ -1,0 +1,22 @@
+{
+  "name": "@cadastro/negocio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-secrets-manager": "3.1182.0",
+    "@cadastro/contratos": "0.1.0",
+    "@confluentinc/kafka-javascript": "1.11.0",
+    "argon2": "0.45.2",
+    "aws-msk-iam-sasl-signer-js": "1.0.3",
+    "fastify": "5.12.8",
+    "node-pg-migrate": "9.0.0",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1"
+  }
+}

@@ -76,6 +76,26 @@ X. Other (please specify)
 
 [Answer]: A
 
+## Q8. [Desenvolvedor] Perfis e troca de senha ao recarregar a página
+
+Só a resposta do login traz os perfis e se a troca de senha é obrigatória. A leitura da sessão atual (`GET /sessoes/atual`) está na U2. Ao recarregar a página ou abrir outra aba, a interface não teria como recuperar esses dados, nem refletir uma mudança de perfil (BR1.9). O que a U1 faz?
+
+A. A U1 antecipa a leitura da sessão atual: devolve perfis e troca obrigatória, e não renova o prazo de 15 minutos (Recommended)
+B. A interface guarda os dados do login; ao recarregar, volta ao login
+X. Other (please specify)
+
+[Answer]: A
+
+## Q9. [Dono do produto] "Quem enviou" na fila
+
+A fila mostra quem enviou o cadastro, mas o contrato C1 não diz se isso é o nome, o login ou o identificador do usuário. O que a fila mostra?
+
+A. O nome do usuário, obtido de Acesso, do envio mais recente (Recommended)
+B. O login do usuário
+X. Other (please specify)
+
+[Answer]: A
+
 ## Consolidated Summary Confirmation
 
 - Q1, Id Processo: um número único no sistema inteiro, que vai na mensagem do tópico. "Processo 1" quer dizer só o primeiro processo do cliente, e o número 1 não aparece. O critério AC3.1.5 e os exemplos das telas passam a ser lidos assim.
@@ -85,6 +105,9 @@ X. Other (please specify)
 - Q5, consulta de CPF: as telas comuns consultam Clientes e Processos e juntam o resultado. O contrato C1 precisa de uma resposta separada para cada consulta.
 - Q6, publicação não confirmada: a marca de "publicação incerta" nasce na U1, gravada antes de publicar e removida só com o aceite concluído. A U1 devolve `PUBLICACAO_FALHOU` avisando que a entrega não foi confirmada.
 - Q7, sessão: a U1 já encerra a sessão após 15 minutos sem uso; a U2 acrescenta o aviso e o resto da US1.3.
+- Q8, recarregar a página: a U1 antecipa a leitura da sessão atual, que devolve perfis e troca obrigatória e não renova o prazo de 15 minutos. O contrato C1 ganha essa operação na U1.
+- Q9, "quem enviou": a fila mostra o nome do usuário, obtido de Acesso, do envio mais recente.
+- Correções da revisão sem pergunta, adotadas como `[assumption]`: gravar a marca de publicação só se o processo ainda estiver em Enviado para Backoffice na versão vista; fechar as lacunas de permissão da lista de processos, ordem e códigos de erro do envio, resposta a `devolver`, fluxo de nova consulta após novo login, tabela de interfaces entre blocos, definições de entidades e inconsistências do diagrama.
 
 Does this all look correct before I generate the artifact?
 

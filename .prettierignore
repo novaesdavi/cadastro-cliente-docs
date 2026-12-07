@@ -1,0 +1,23 @@
+# Framework AI-DLC, documentos e arquivos que já existiam: não são formatados
+aidlc/
+.aidlc/
+.claude/
+.devin/
+.github/
+.vscode/
+graphify-out/
+docs/
+/AGENTS.md
+/aidlc-apresentacao.html
+/arquiteturaAgenticaDeEntrega.code-workspace
+/treinamento_ai_squad_autonoma_cadastro_clientes.md
+/.graphifyignore
+
+# Gerados
+apps/negocio/contratos/
+node_modules/
+dist/
+coverage/
+.certs/
+.terraform/
+package-lock.json

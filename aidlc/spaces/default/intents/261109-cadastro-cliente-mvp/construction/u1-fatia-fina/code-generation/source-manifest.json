@@ -1,0 +1,409 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-fatia-fina",
+  "version": 1,
+  "writes": [
+    {
+      "path": ".dockerignore"
+    },
+    {
+      "path": ".env.example"
+    },
+    {
+      "path": ".gitignore"
+    },
+    {
+      "path": ".prettierignore"
+    },
+    {
+      "path": ".prettierrc.json"
+    },
+    {
+      "path": "apps/README.md"
+    },
+    {
+      "path": "apps/interfaces/Dockerfile"
+    },
+    {
+      "path": "apps/interfaces/index.html"
+    },
+    {
+      "path": "apps/interfaces/package.json"
+    },
+    {
+      "path": "apps/interfaces/src/servidor/app.ts"
+    },
+    {
+      "path": "apps/interfaces/src/servidor/config.ts"
+    },
+    {
+      "path": "apps/interfaces/src/servidor/main.ts"
+    },
+    {
+      "path": "apps/interfaces/src/servidor/repasse.ts"
+    },
+    {
+      "path": "apps/interfaces/src/servidor/verificar-saude.ts"
+    },
+    {
+      "path": "apps/interfaces/src/web/App.tsx"
+    },
+    {
+      "path": "apps/interfaces/src/web/api.ts"
+    },
+    {
+      "path": "apps/interfaces/src/web/contexto.ts"
+    },
+    {
+      "path": "apps/interfaces/src/web/estilos.css"
+    },
+    {
+      "path": "apps/interfaces/src/web/formatacao.ts"
+    },
+    {
+      "path": "apps/interfaces/src/web/formulario-guardado.ts"
+    },
+    {
+      "path": "apps/interfaces/src/web/main.tsx"
+    },
+    {
+      "path": "apps/interfaces/src/web/mensagens.ts"
+    },
+    {
+      "path": "apps/interfaces/src/web/paginas/Cadastro.tsx"
+    },
+    {
+      "path": "apps/interfaces/src/web/paginas/Consulta.tsx"
+    },
+    {
+      "path": "apps/interfaces/src/web/paginas/Fila.tsx"
+    },
+    {
+      "path": "apps/interfaces/src/web/paginas/Login.tsx"
+    },
+    {
+      "path": "apps/interfaces/src/web/paginas/Processo.tsx"
+    },
+    {
+      "path": "apps/interfaces/src/web/paginas/TrocaDeSenha.tsx"
+    },
+    {
+      "path": "apps/interfaces/src/web/vite-env.d.ts"
+    },
+    {
+      "path": "apps/interfaces/test/servidor/config.test.ts"
+    },
+    {
+      "path": "apps/interfaces/test/servidor/interfaces.test.ts"
+    },
+    {
+      "path": "apps/interfaces/test/web/api.test.ts"
+    },
+    {
+      "path": "apps/interfaces/test/web/apoio.tsx"
+    },
+    {
+      "path": "apps/interfaces/test/web/telas.test.tsx"
+    },
+    {
+      "path": "apps/interfaces/vite.config.ts"
+    },
+    {
+      "path": "apps/negocio/Dockerfile"
+    },
+    {
+      "path": "apps/negocio/contratos/c1-openapi.yaml"
+    },
+    {
+      "path": "apps/negocio/contratos/c2-asyncapi.yaml"
+    },
+    {
+      "path": "apps/negocio/migracoes/001_esquema.sql"
+    },
+    {
+      "path": "apps/negocio/migracoes/002_permissoes.sql"
+    },
+    {
+      "path": "apps/negocio/operacao.Dockerfile"
+    },
+    {
+      "path": "apps/negocio/package.json"
+    },
+    {
+      "path": "apps/negocio/src/acesso/repositorio.ts"
+    },
+    {
+      "path": "apps/negocio/src/acesso/senha.ts"
+    },
+    {
+      "path": "apps/negocio/src/acesso/servico.ts"
+    },
+    {
+      "path": "apps/negocio/src/api/servidor.ts"
+    },
+    {
+      "path": "apps/negocio/src/api/tipos.ts"
+    },
+    {
+      "path": "apps/negocio/src/banco/banco.ts"
+    },
+    {
+      "path": "apps/negocio/src/banco/erros.ts"
+    },
+    {
+      "path": "apps/negocio/src/clientes/repositorio.ts"
+    },
+    {
+      "path": "apps/negocio/src/clientes/servico.ts"
+    },
+    {
+      "path": "apps/negocio/src/comum/contexto.ts"
+    },
+    {
+      "path": "apps/negocio/src/comum/erros.ts"
+    },
+    {
+      "path": "apps/negocio/src/comum/identificadores.ts"
+    },
+    {
+      "path": "apps/negocio/src/comum/prazo.ts"
+    },
+    {
+      "path": "apps/negocio/src/comum/vagas.ts"
+    },
+    {
+      "path": "apps/negocio/src/config.ts"
+    },
+    {
+      "path": "apps/negocio/src/historico/repositorio.ts"
+    },
+    {
+      "path": "apps/negocio/src/historico/servico.ts"
+    },
+    {
+      "path": "apps/negocio/src/main.ts"
+    },
+    {
+      "path": "apps/negocio/src/manutencao/limpeza.ts"
+    },
+    {
+      "path": "apps/negocio/src/operacao/contas.ts"
+    },
+    {
+      "path": "apps/negocio/src/operacao/migrar.ts"
+    },
+    {
+      "path": "apps/negocio/src/operacao/preparar-banco.ts"
+    },
+    {
+      "path": "apps/negocio/src/operacao/recuperacao.ts"
+    },
+    {
+      "path": "apps/negocio/src/operacao/tarefa.ts"
+    },
+    {
+      "path": "apps/negocio/src/operacao/topico.ts"
+    },
+    {
+      "path": "apps/negocio/src/operacao/verificar-saude.ts"
+    },
+    {
+      "path": "apps/negocio/src/processos/repositorio.ts"
+    },
+    {
+      "path": "apps/negocio/src/processos/servico.ts"
+    },
+    {
+      "path": "apps/negocio/src/publicacao/conexao-kafka.ts"
+    },
+    {
+      "path": "apps/negocio/src/publicacao/mensagem.ts"
+    },
+    {
+      "path": "apps/negocio/src/publicacao/publicador-kafka.ts"
+    },
+    {
+      "path": "apps/negocio/src/publicacao/publicador-memoria.ts"
+    },
+    {
+      "path": "apps/negocio/src/publicacao/publicador.ts"
+    },
+    {
+      "path": "apps/negocio/src/publicacao/repositorio.ts"
+    },
+    {
+      "path": "apps/negocio/src/publicacao/servico.ts"
+    },
+    {
+      "path": "apps/negocio/src/servicos.ts"
+    },
+    {
+      "path": "apps/negocio/test/acesso-a-dados.test.ts"
+    },
+    {
+      "path": "apps/negocio/test/acesso.test.ts"
+    },
+    {
+      "path": "apps/negocio/test/api.test.ts"
+    },
+    {
+      "path": "apps/negocio/test/apoio/ambiente.ts"
+    },
+    {
+      "path": "apps/negocio/test/apoio/banco-global.ts"
+    },
+    {
+      "path": "apps/negocio/test/apoio/banco.ts"
+    },
+    {
+      "path": "apps/negocio/test/apoio/dados.ts"
+    },
+    {
+      "path": "apps/negocio/test/banco.test.ts"
+    },
+    {
+      "path": "apps/negocio/test/operacao.test.ts"
+    },
+    {
+      "path": "apps/negocio/test/processos.test.ts"
+    },
+    {
+      "path": "apps/negocio/test/publicacao-e-operacao.test.ts"
+    },
+    {
+      "path": "compose.yaml"
+    },
+    {
+      "path": "eslint.config.mjs"
+    },
+    {
+      "path": "infra/terraform/.gitignore"
+    },
+    {
+      "path": "infra/terraform/ambientes/homologacao.tfvars"
+    },
+    {
+      "path": "infra/terraform/ambientes/producao.tfvars"
+    },
+    {
+      "path": "infra/terraform/balanceador.tf"
+    },
+    {
+      "path": "infra/terraform/base.tf"
+    },
+    {
+      "path": "infra/terraform/bootstrap/main.tf"
+    },
+    {
+      "path": "infra/terraform/dados.tf"
+    },
+    {
+      "path": "infra/terraform/ecs.tf"
+    },
+    {
+      "path": "infra/terraform/medicao.tf"
+    },
+    {
+      "path": "infra/terraform/rede.tf"
+    },
+    {
+      "path": "infra/terraform/seguranca.tf"
+    },
+    {
+      "path": "infra/terraform/variaveis.tf"
+    },
+    {
+      "path": "infra/terraform/verificador/index.mjs"
+    },
+    {
+      "path": "infra/terraform/versoes.tf"
+    },
+    {
+      "path": "package-lock.json"
+    },
+    {
+      "path": "package.json"
+    },
+    {
+      "path": "packages/contratos/package.json"
+    },
+    {
+      "path": "packages/contratos/src/c1.ts"
+    },
+    {
+      "path": "packages/contratos/src/c2.ts"
+    },
+    {
+      "path": "packages/contratos/src/cpf.ts"
+    },
+    {
+      "path": "packages/contratos/src/dominio.ts"
+    },
+    {
+      "path": "packages/contratos/src/erros.ts"
+    },
+    {
+      "path": "packages/contratos/src/especificacoes.ts"
+    },
+    {
+      "path": "packages/contratos/src/index.ts"
+    },
+    {
+      "path": "packages/contratos/src/servidor/ambiente.ts"
+    },
+    {
+      "path": "packages/contratos/src/servidor/index.ts"
+    },
+    {
+      "path": "packages/contratos/src/servidor/registro.ts"
+    },
+    {
+      "path": "packages/contratos/src/validacao.ts"
+    },
+    {
+      "path": "packages/contratos/test/apoio/ajv.ts"
+    },
+    {
+      "path": "packages/contratos/test/contratos.test.ts"
+    },
+    {
+      "path": "packages/contratos/test/especificacoes.test.ts"
+    },
+    {
+      "path": "packages/contratos/test/registro.test.ts"
+    },
+    {
+      "path": "scripts/apoio/ambiente-local.ts"
+    },
+    {
+      "path": "scripts/apoio/certificados.ts"
+    },
+    {
+      "path": "scripts/apoio/postgres-temporario.ts"
+    },
+    {
+      "path": "scripts/comprimir-web.mjs"
+    },
+    {
+      "path": "scripts/gerar-certificados.mjs"
+    },
+    {
+      "path": "scripts/gerar-contratos.mjs"
+    },
+    {
+      "path": "scripts/preparar-local.mjs"
+    },
+    {
+      "path": "scripts/verificar-esqueleto.mjs"
+    },
+    {
+      "path": "tsconfig.json"
+    },
+    {
+      "path": "tsconfig.web.json"
+    },
+    {
+      "path": "vitest.config.ts"
+    }
+  ]
+}

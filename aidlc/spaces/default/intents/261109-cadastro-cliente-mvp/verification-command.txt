@@ -1,0 +1,1 @@
+npm run verificar && node scripts/verificar-esqueleto.mjs --topico-simulado

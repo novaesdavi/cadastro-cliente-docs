@@ -1,6 +1,6 @@
 # Regras de Negócio — u1-fatia-fina
 
-Regras da fatia fina definida em `unit-of-work.md`. As fontes são os requisitos de `requirements.md`, os blocos de `components.md`, o contrato de `contract-summary.md` e as respostas Q1 a Q7 de `functional-design-questions.md`. Todas as regras valem no programa de negócio, mesmo quando a tela também as aplica.
+Regras da fatia fina definida em `unit-of-work.md`. As fontes são os requisitos de `requirements.md`, os blocos de `components.md`, o contrato de `contract-summary.md` e as respostas Q1 a Q9 de `functional-design-questions.md`. As regras valem no programa de negócio, mesmo quando a tela também as aplica. São só da tela, e a tela as aplica sobre as respostas do programa: BR2.2, BR2.5, BR2.6 e BR4.2 (BR2.5 é montada pelas telas comuns, pela Q5).
 
 ## Fonte de verdade
 
@@ -35,7 +35,7 @@ rules:
     category: constraint
     appliesTo: Usuario
     trigger: qualquer chamada com senhaTemporaria verdadeira
-    logic: "SE senhaTemporaria ENTÃO aceitar só trocar a senha e sair. A troca exige a senha atual correta e uma nova com pelo menos 8 caracteres [assumption], diferente da atual [assumption]. Senha atual errada na troca não conta para o bloqueio [assumption]."
+    logic: "SE senhaTemporaria ENTÃO aceitar só trocar a senha, ler a sessão atual (BR1.10) e sair. A troca exige a senha atual correta e uma nova com pelo menos 8 caracteres [assumption], diferente da atual [assumption]. Senha atual errada na troca não conta para o bloqueio [assumption]. Troca bem-sucedida grava a nova senha protegida, põe senhaTemporaria em falso e mantém a sessão aberta [assumption]."
     violation: "403 TROCA_DE_SENHA_OBRIGATORIA; 400 SENHA_FORA_DA_REGRA (nova senha) ou CAMPO_INVALIDO (senha atual)"
     source: FR1.6
   - id: BR1.5
@@ -43,7 +43,7 @@ rules:
     category: constraint
     appliesTo: Usuario, ControleDeTentativas
     trigger: senha errada
-    logic: "SE é o quinto erro seguido ENTÃO bloquear até agora mais 15 minutos. Enquanto agora < bloqueadoAte, recusar sem conferir a senha e sem estender o prazo [assumption]. A partir de bloqueadoAte, liberar e recomeçar a contagem [assumption]. Acesso correto zera a contagem [assumption]. Logins que não existem seguem a mesma contagem [assumption]. Erros simultâneos são todos contados."
+    logic: "SE é o quinto erro seguido ENTÃO bloquear até agora mais 15 minutos. Enquanto agora < bloqueadoAte, recusar sem conferir a senha e sem estender o prazo [assumption]. A partir de bloqueadoAte, liberar e recomeçar a contagem [assumption]. Acesso correto zera a contagem [assumption]. Logins que não existem seguem a mesma contagem [assumption], com o login normalizado como em Usuario.login (maiúsculas e espaços), para que logins existentes e inexistentes contem do mesmo modo. Erros simultâneos são todos contados."
     violation: ver BR1.2
     source: FR1.6
   - id: BR1.6
@@ -51,7 +51,7 @@ rules:
     category: constraint
     appliesTo: Sessao
     trigger: qualquer chamada autenticada
-    logic: "SE agora menos ultimaAtividadeEm >= 15 minutos ENTÃO a sessão acabou; SENÃO atualizar ultimaAtividadeEm. O aviso antes do fim é da U2."
+    logic: "SE agora menos ultimaAtividadeEm >= 15 minutos ENTÃO a sessão acabou; SENÃO atualizar ultimaAtividadeEm, exceto na leitura da sessão atual (BR1.10), que não renova o prazo. O aviso antes do fim é da U2."
     violation: 401 SEM_SESSAO
     source: FR1.5
   - id: BR1.7
@@ -59,7 +59,7 @@ rules:
     category: authorization
     appliesTo: todas as operações
     trigger: qualquer ação
-    logic: "Abrir e enviar cadastro: só setorDeCadastro. Ver a fila e aceitar: só backoffice. Consultar CPF, consultar os processos de um cliente e abrir um processo: os dois [assumption]. A ação sem permissão não é oferecida na tela e é recusada se chamada direto. Alterar, cancelar e reabrir não são oferecidos a ninguém na U1 e, quando existirem, não valem para o backoffice."
+    logic: "Abrir e enviar cadastro: só setorDeCadastro. Ver a fila e aceitar: só backoffice. Consultar CPF, consultar os processos de um cliente, abrir um processo e ler a sessão atual: os dois [assumption]. A ação sem permissão não é oferecida na tela e é recusada se chamada direto. Alterar, cancelar e reabrir não são oferecidos a ninguém na U1 e, quando existirem, não valem para o backoffice."
     violation: 403 SEM_PERMISSAO; nada muda
     source: FR1.2, FR5.3
   - id: BR1.8
@@ -77,6 +77,14 @@ rules:
     trigger: qualquer chamada autenticada
     logic: "SE a conta foi desativada ENTÃO recusar mesmo com sessão aberta [assumption]. Mudança de perfil vale na chamada seguinte [assumption]."
     violation: 401 SEM_SESSAO ou 403 SEM_PERMISSAO
+    source: FR1.2, FR1.6
+  - id: BR1.10
+    statement: A interface recupera perfis e troca obrigatória lendo a sessão atual.
+    category: authorization
+    appliesTo: Sessao, Usuario
+    trigger: recarga da página, outra aba ou chamada recusada com 403
+    logic: "SE há sessão válida ENTÃO devolver os perfis e se a troca de senha é obrigatória, lidos da conta no momento (BR1.9), sem renovar ultimaAtividadeEm. SENÃO a interface leva ao login. A interface refaz essa leitura ao receber 403 SEM_PERMISSAO, para o menu refletir a mudança de perfil. Não é a leitura completa da sessão da U2 (aviso de fim)."
+    violation: 401 SEM_SESSAO
     source: FR1.2, FR1.6
   - id: BR2.1
     statement: CPF só é válido com 11 dígitos, não todos iguais, e dígitos verificadores corretos.
@@ -195,7 +203,7 @@ rules:
     category: validation
     appliesTo: Processo
     trigger: abrir e enviar
-    logic: "Aplicar BR2.1 e BR3.1 a BR3.4 e devolver todos os erros de uma vez; a tela mantém o que foi digitado."
+    logic: "Ordem das conferências do envio: sessão (BR1.3, BR1.6), perfil (BR1.7), validação dos campos, consulta feita (BR2.4), CPF já cadastrado (BR4.5). A validação aplica BR2.1 e BR3.1 a BR3.4 e devolve todos os erros de uma vez, em `campos`; a tela mantém o que foi digitado. O `codigo` é CPF_INVALIDO quando o CPF está entre os erros e CAMPO_INVALIDO nos demais casos. Os nomes em `campos` seguem o contrato C1 (por exemplo `cpf`, `email`, `endereco.cep`); entities.md guarda os mesmos campos sem o aninhamento. Havendo erro de campo, as conferências seguintes não rodam."
     violation: 400 com a lista de campos; nada gravado
     source: FR3.2, FR4.1
   - id: BR4.5
@@ -211,7 +219,7 @@ rules:
     category: policy
     appliesTo: Processo
     trigger: abrir a fila
-    logic: "Listar de qualquer usuário, do envio mais antigo ao mais novo, desempatando pelo idProcesso [assumption]. Processo decidido sai da fila. Fila vazia mostra mensagem própria, diferente de erro. Sem paginação na U1 [assumption]."
+    logic: "Listar de qualquer usuário, do envio mais antigo ao mais novo, desempatando pelo idProcesso [assumption]. Cada item traz enviadoPor, o nome do usuário do envio mais recente (obtido de Acesso, Q9), e enviadoEm, o instante desse envio; os dois também vêm em GET /processos/{idProcesso}. Processo decidido sai da fila. Fila vazia mostra mensagem própria, diferente de erro. Sem paginação na U1 [assumption]."
     violation: não aplicável
     source: FR4.3
   - id: BR4.7
@@ -227,31 +235,31 @@ rules:
     category: authorization
     appliesTo: Processo
     trigger: pedir a lista por status
-    logic: "SE o pedido é a lista de enviadoParaBackoffice sem idCliente e falta o perfil backoffice ENTÃO recusar [assumption]. A lista dos processos de um cliente (com idCliente) vale para os dois perfis. Lista sem nenhum filtro não é aceita na U1 [assumption]."
-    violation: "403 SEM_PERMISSAO; sem filtro: 400 CAMPO_INVALIDO"
+    logic: "Combinações aceitas na U1 [assumption]: (a) status enviadoParaBackoffice sem idCliente, só backoffice; (b) idCliente, com ou sem status, os dois perfis. Qualquer outra combinação é recusada com 400 CAMPO_INVALIDO: status diferente de enviadoParaBackoffice sem idCliente, e pedido sem filtro. A falta do perfil na combinação (a) é recusada com 403 SEM_PERMISSAO."
+    violation: "403 SEM_PERMISSAO; combinação não aceita ou sem filtro: 400 CAMPO_INVALIDO"
     source: FR1.2, FR4.3
   - id: BR5.1
     statement: Aceitar um novo cadastro conclui o processo, ativa o cliente e torna atuais os dados propostos.
     category: policy
     appliesTo: Processo, Cliente
     trigger: aceite com publicação confirmada
-    logic: "Na mesma gravação: processo para aceitoEnviadoParaProcessamento com decididoPor e decididoEm, publicacaoIncerta falsa, versao mais 1; cliente para ativo com os dados de dadosNovos, versao mais 1; histórico (BR6.6). Aceite de pedidos é da U5."
-    violation: SE a gravação falhar, nada dela fica e a marca continua
+    logic: "Na mesma gravação, condicionada a o processo estar em enviadoParaBackoffice na versao vista: processo para aceitoEnviadoParaProcessamento com decididoPor e decididoEm, publicacaoIncerta falsa, versao mais 1; cliente para ativo com os dados de dadosNovos, versao mais 1; histórico (BR6.6). Invariante: processo aceito nunca tem a marca publicacaoIncerta. Aceite de pedidos é da U5."
+    violation: "SE a gravação falhar depois da publicação confirmada, nada dela fica e a marca continua; a resposta é 500 ERRO_INTERNO com a mensagem de que a mensagem foi publicada mas o aceite não foi gravado e é preciso aceitar novamente [assumption]. SE a condição falhar, 409 PROCESSO_JA_DECIDIDO (BR5.3)"
     source: FR5.2
   - id: BR5.2
     statement: Só um processo em Enviado para Backoffice, na versão vista, pode ser aceito.
     category: constraint
     appliesTo: Processo
     trigger: pedido de aceite
-    logic: "Ordem das conferências: sessão, perfil, processo existe, processo já decidido, versao igual. SE já aceito ENTÃO PROCESSO_JA_DECIDIDO mesmo com versao antiga."
-    violation: "404 NAO_ENCONTRADO; 409 PROCESSO_JA_DECIDIDO ou CONFLITO_DE_VERSAO; nada publicado"
+    logic: "Ordem das conferências: sessão, perfil, decisão, processo existe, processo já decidido, versao igual. A decisão `devolver` só existe na U4: na U1 é recusada com 400 CAMPO_INVALIDO, sem publicar. SE já aceito ENTÃO PROCESSO_JA_DECIDIDO mesmo com versao antiga."
+    violation: "400 CAMPO_INVALIDO (decisão devolver); 404 NAO_ENCONTRADO; 409 PROCESSO_JA_DECIDIDO ou CONFLITO_DE_VERSAO; nada publicado"
     source: FR5.2, FR5.4
   - id: BR5.3
     statement: Só uma gravação de aceite vale por processo.
     category: constraint
     appliesTo: Processo
     trigger: gravação do aceite
-    logic: "Gravar só se o processo ainda está em enviadoParaBackoffice na mesma versao. Dois aceites simultâneos podem publicar duas mensagens com o mesmo idProcesso; só o primeiro grava, e o segundo recebe PROCESSO_JA_DECIDIDO. A reserva antes de publicar, necessária quando houver devolução, é da U4."
+    logic: "Gravar só se o processo ainda está em enviadoParaBackoffice na mesma versao. Dois aceites simultâneos podem publicar duas mensagens com o mesmo idProcesso; só o primeiro grava, e o segundo recebe PROCESSO_JA_DECIDIDO, sem que a marca dele altere o processo já aceito (BR6.5). A reserva antes de publicar, necessária quando houver devolução, é da U4."
     violation: 409 PROCESSO_JA_DECIDIDO
     source: FR5.4, FR6.7
   - id: BR6.1
@@ -291,15 +299,15 @@ rules:
     category: constraint
     appliesTo: Processo.publicacaoIncerta, TentativaPublicacao
     trigger: aceite
-    logic: "1) Gravar publicacaoIncerta verdadeira, em gravação própria; SE falhar, não publicar. 2) Publicar, esperando no máximo 10 segundos [assumption]. 3) Registrar a tentativa. SE não houve confirmação (recusa, erro ou prazo) ENTÃO devolver PUBLICACAO_FALHOU, dizendo que a entrega não foi confirmada e que é preciso aceitar novamente; status inalterados e marca mantida. A marca só sai com o aceite concluído. Não há repetição automática."
-    violation: 503 PUBLICACAO_FALHOU
+    logic: "1) Gravar publicacaoIncerta verdadeira, em gravação própria e condicionada a o processo estar em enviadoParaBackoffice na versao vista; SE a condição falhar, responder PROCESSO_JA_DECIDIDO (já aceito) ou CONFLITO_DE_VERSAO e não publicar; SE a gravação falhar por outro motivo, não publicar. 2) Publicar, esperando no máximo 10 segundos [assumption]. 3) Registrar a tentativa. SE não houve confirmação (recusa, erro ou prazo) ENTÃO reler o processo: se já estiver aceito, responder PROCESSO_JA_DECIDIDO; senão devolver PUBLICACAO_FALHOU, dizendo que a entrega não foi confirmada e que é preciso aceitar novamente; status inalterados e marca mantida. A marca só sai com o aceite concluído (BR5.1) e processo aceito nunca a tem. Não há repetição automática. Ordem com dois aceites: o que grava a marca depois de o outro concluir não passa do passo 1."
+    violation: 503 PUBLICACAO_FALHOU; 409 PROCESSO_JA_DECIDIDO ou CONFLITO_DE_VERSAO
     source: FR6.6, FR6.7
   - id: BR6.6
     statement: Toda mudança de campo ou de status entra no histórico na mesma gravação da mudança.
     category: policy
     appliesTo: RegistroHistorico
     trigger: abrir e enviar, e aceite
-    logic: "No envio: status do cliente (vazio para novo), status do processo (vazio para enviadoParaBackoffice) e um campoProposto por campo preenchido. No aceite: status do processo, status do cliente (novo para ativo) e um campoAtual por campo preenchido. Cada registro leva usuário e instante. SE o histórico falhar, a mudança é desfeita. A marca de publicação e as sessões não são dados do cadastro e não entram."
+    logic: "Valores de `campo` [assumption]: `status` nos registros statusDoCliente e statusDoProcesso; nos campoProposto e campoAtual, o nome do atributo (cpf, nome, email, telefone, dataNascimento, cep, logradouro, numero, complemento, bairro, cidade, uf), e o cpf conta como campo. No envio: status do cliente (vazio para novo), status do processo (vazio para enviadoParaBackoffice) e um campoProposto por campo preenchido. No aceite: status do processo, status do cliente (novo para ativo) e um campoAtual por campo preenchido. Cada registro leva usuário e instante. SE o histórico falhar, a mudança é desfeita. A marca de publicação e as sessões não são dados do cadastro e não entram."
     violation: a operação inteira falha
     source: NFR5, FR9.4
 ```
@@ -308,7 +316,7 @@ rules:
 
 | Grupo | Regras | Assunto |
 |---|---|---|
-| BR1 | BR1.1 a BR1.9 | Entrada, senha, bloqueio, sessão e perfis |
+| BR1 | BR1.1 a BR1.10 | Entrada, senha, bloqueio, sessão e perfis |
 | BR2 | BR2.1 a BR2.6 | Consulta de CPF |
 | BR3 | BR3.1 a BR3.5 | Dados do cadastro e criação do cliente |
 | BR4 | BR4.1 a BR4.8 | Envio ao Backoffice e fila |

@@ -28,7 +28,7 @@ entities:
     owner: Acesso
     description: Contagem de erros para um login que não existe, para o bloqueio não revelar quais logins existem.
     attributes:
-      - { name: loginInformado, type: texto, required: true, unique: true }
+      - { name: loginInformado, type: texto, required: true, unique: true, constraints: "normalizado como Usuario.login: sem diferenciar maiúsculas e sem espaços nas pontas [assumption]" }
       - { name: tentativasErradas, type: inteiro, required: true, default: 0 }
       - { name: bloqueadoAte, type: instante, required: false }
     constraints: []
@@ -93,10 +93,10 @@ entities:
       - { name: idCliente, type: identificador, required: true, references: Cliente }
       - { name: tipo, type: enumeração, required: true, allowed: [novoCadastro, alteracao, cancelamento, reabertura] }
       - { name: status, type: enumeração, required: true, allowed: [rascunho, enviadoParaBackoffice, devolvidoParaCorrecao, aceitoEnviadoParaProcessamento, alteracoesDescartadas] }
-      - { name: dadosNovos, type: "grupo de dados do cadastro", required: true, constraints: "os campos de Cliente, do cpf à uf, com nome e cpf obrigatórios" }
+      - { name: dadosNovos, type: "grupo de dados do cadastro", required: true, constraints: "os campos cpf, nome, email, telefone, dataNascimento, cep, logradouro, numero, complemento, bairro, cidade e uf de Cliente (status e versao ficam de fora), com nome e cpf obrigatórios" }
       - { name: motivo, type: texto, required: false }
       - { name: motivoDevolucao, type: texto, required: false }
-      - { name: publicacaoIncerta, type: booleano, required: true, default: false, constraints: "verdadeiro desde antes da primeira tentativa de publicar até o aceite concluído; mudar a marca não muda versao" }
+      - { name: publicacaoIncerta, type: booleano, required: true, default: false, constraints: "verdadeiro desde antes da primeira tentativa de publicar até o aceite concluído; mudar a marca não muda versao; processo aceito nunca tem a marca (BR5.1)" }
       - { name: criadoPor, type: identificador, required: true, references: Usuario }
       - { name: criadoEm, type: instante, required: true }
       - { name: decididoPor, type: identificador, required: false, references: Usuario }
@@ -130,7 +130,7 @@ entities:
       - { name: cpfDoCliente, type: texto, required: true, constraints: "cópia no momento do registro, para achar o histórico mesmo sem o cliente [assumption]" }
       - { name: idProcesso, type: identificador, required: false, references: Processo }
       - { name: tipoRegistro, type: enumeração, required: true, allowed: [statusDoCliente, statusDoProcesso, campoProposto, campoAtual] }
-      - { name: campo, type: texto, required: true }
+      - { name: campo, type: texto, required: true, constraints: "`status` nos registros de status; nos demais, o nome do atributo de dadosNovos (cpf incluído), como em BR6.6" }
       - { name: valorAntes, type: texto, required: false }
       - { name: valorDepois, type: texto, required: false }
       - { name: idUsuario, type: identificador, required: true, references: Usuario }

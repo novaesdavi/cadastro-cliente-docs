@@ -20,7 +20,8 @@ Produtor: `acks=all`, produtor idempotente, prazo de entrega da biblioteca de 9 
 ## Uso do prazo no aceite (NFR2.7)
 
 1. A publicação só começa se, após as conferências e a marca, tiverem passado **no máximo 3 segundos**. Senão, não publica; a marca, se já gravada, fica [assumption].
-2. A gravação da tentativa e a gravação final usam o que resta. Nenhuma etapa nova começa depois dos 14 s.
+2. **Ordem das gravações:** a **conclusão do aceite vem primeiro**, para o pouco prazo que sobra servir ao que mais importa (evitar o caso de NFR8.5). A TentativaPublicacao é gravada depois, em transação à parte, com o prazo que restar, e sua falha só é registrada (nunca desfaz a conclusão). Quando a publicação não é confirmada, a tentativa é a única gravação. Teste: publicação confirmada entre 9 e 10 s, conferindo que a conclusão é gravada ou que `ERRO_INTERNO` é respondido dentro dos 14 s.
+   As gravações usam o que resta. Nenhuma etapa nova começa depois dos 14 s.
 3. Em toda transação, o programa confere o prazo antes de cada comando e antes do `COMMIT`. **Com o prazo vencido, o `COMMIT` nunca é enviado:** a transação é desfeita, mesmo que um comando ainda em andamento termine depois (ele é limitado pelo próprio prazo no banco).
 4. Só um `COMMIT` **já enviado** e sem resposta pode valer depois da resposta de erro. É o único caso de resultado desconhecido dentro do negócio.
 
@@ -37,9 +38,12 @@ Toda resposta de erro segue o esquema `Erro` de C1. Esta tabela completa os caso
 | `COMMIT` enviado sem resposta, ou erro não previsto depois de enviá-lo, em operação que grava | 500 `RESULTADO_DESCONHECIDO` | mensagem de resultado desconhecido, abaixo |
 | Aceite: prazo do passo 1 vencido, sem publicar | 503 `SERVICO_INDISPONIVEL` | "O aceite não foi concluído. Tente aceitar novamente." |
 | Aceite: publicação não confirmada, mesmo que não haja prazo para gravar a tentativa | 503 `PUBLICACAO_FALHOU` | a de BR6.5 |
-| Aceite: publicação confirmada, mas a conclusão não foi gravada (prazo vencido antes do `COMMIT` ou falha no banco) | 503 `SERVICO_INDISPONIVEL` | "O aceite não foi concluído. Tente aceitar novamente." O processo fica pendente com a marca, e o novo aceite publica de novo com o mesmo `idProcesso` (BR6.4) |
+| Aceite: publicação confirmada, mas a conclusão não foi gravada (prazo vencido antes do `COMMIT` ou falha no banco) | 500 `ERRO_INTERNO` (BR5.1, NFR8.5) | "A mensagem foi publicada, mas o aceite não foi gravado. Aceite novamente." O processo fica em Enviado para Backoffice com a marca, e o novo aceite publica de novo com o mesmo `idProcesso` (BR6.4). O evento é registrado com `idProcesso` e métrica própria (`observability-design.md`, NFR7.6) |
+| Aceite: a marca `publicacaoIncerta` não pôde ser gravada por motivo que não seja a condição de status e versão | 500 `ERRO_INTERNO` ou 503 `SERVICO_INDISPONIVEL`, conforme o erro | Nada é publicado (NFR8.4); a mensagem é a do caso correspondente |
 | Limite de cálculos de senha | 503 `SERVICO_OCUPADO` | "Muitas entradas no momento. Tente de novo em instantes." |
 | Prazo do navegador vencido, ou resposta fora do formato `Erro` (por exemplo, de um balanceador) | sem `codigo` do sistema | em operação que grava, como resultado desconhecido; em consulta, como serviço indisponível |
+
+**Precedência no aceite com publicação confirmada:** `ERRO_INTERNO` vale só quando o prazo venceu antes do `COMMIT` ser enviado ou a falha é comprovadamente anterior ao envio dele (nada foi gravado). Com o `COMMIT` já enviado e sem resposta, vale `RESULTADO_DESCONHECIDO`. Banco fora antes do `COMMIT` conta como falha anterior ao envio. Nos dois casos registra-se `aceite.publicadoSemGravacao` (NFR7.6).
 
 Numa **consulta**, o que seria resultado desconhecido é respondido como 503 `SERVICO_INDISPONIVEL`.
 
@@ -59,7 +63,7 @@ Numa **consulta**, o que seria resultado desconhecido é respondido como 503 `SE
 | `POST /sessoes`, `DELETE /sessoes`, `POST /senhas/troca` | grava |
 | `POST /processos`, `POST /processos/{idProcesso}/decisoes` | grava |
 | `POST /clientes/consultas` | consulta: só registra a consulta feita, o que pode ser repetido sem efeito novo |
-| `GET /processos`, `GET /processos/{idProcesso}` | consulta |
+| `GET /processos`, `GET /processos/{idProcesso}`, `GET /sessoes/atual` | consulta |
 
 Cada rota declara sua classe; sem declaração, o programa não inicia.
 
@@ -101,7 +105,13 @@ O repasse **nunca usa 504**, reservado no contrato C1 para `PUBLICACAO_INCERTA` 
 - Envio: uma transação (BR4.1). Restrições únicas garantem BR4.5 mesmo com pedidos simultâneos.
 - Aceite: a marca em transação própria; a tentativa em outra; a conclusão em uma só, com `UPDATE` condicionado a status e versão (BR5.3). Sem linha atualizada, desfaz e responde `PROCESSO_JA_DECIDIDO`.
 - **A marca também é condicionada:** `UPDATE` de `publicacaoIncerta` só se o processo ainda está em `enviadoParaBackoffice` na versão vista, sem mudar a versão. Sem linha atualizada, **não publica**: relê o processo e responde `PROCESSO_JA_DECIDIDO` ou `CONFLITO_DE_VERSAO`, na ordem de BR5.2. Assim, um aceite atrasado nunca religa a marca de um processo já aceito. Se os dois marcarem antes de qualquer conclusão, os dois podem publicar (BR5.3), e só um conclui, desligando a marca.
-- **Teste do intercalamento:** o aceite A conclui depois das conferências de B e antes da marca de B; B não publica, e o processo fica aceito com a marca falsa.
+- **Marca não muda `versao` (NFR8.4):** o `UPDATE` da marca grava só `publicacaoIncerta`. Assim, a gravação final do aceite que chegou primeiro continua válida, mesmo que o outro aceite já tenha gravado a marca; a conclusão sempre põe a marca em falso (BR5.1, BR6.5). Se a marca não puder ser gravada, o fluxo para sem publicar.
+- **Gravação final após publicação confirmada (NFR8.5):** se falhar, o processo continua em Enviado para Backoffice com a marca, a resposta é 500 `ERRO_INTERNO` e o novo aceite publica de novo (BR6.4). É o único caso em que o tópico pode ter recebido uma mensagem que o banco não registrou, por isso tem registro de nível alto e métrica própria (NFR7.6). Se o outro aceite concluiu enquanto isso, o novo aceite recebe `PROCESSO_JA_DECIDIDO`.
+- **Testes do intercalamento:**
+  1. O aceite A conclui depois das conferências de B e antes da marca de B; B não publica, e o processo fica aceito com a marca falsa.
+  2. B grava a marca e publica; A conclui antes de B gravar a conclusão; a gravação de B é recusada com `PROCESSO_JA_DECIDIDO` e o processo fica aceito com a marca falsa.
+  3. Conferir que a gravação final de A continua válida depois de B gravar a marca, e que `versao` não muda com a marca.
+  4. Derrubar a gravação final depois da publicação confirmada e conferir `ERRO_INTERNO`, marca verdadeira, registro de erro com `idProcesso` e novo aceite funcionando.
 - Histórico sempre na transação da mudança (BR6.6).
 
 ## Tópico (NFR8.1, NFR2.5)
@@ -140,14 +150,15 @@ Erro não previsto em um pedido é registrado e responde conforme o "Contrato de
 2. Restaurar a cópia.
 3. Encerrar todas as sessões.
 4. **Reaplicar a carga de contas** (NFR4.15), com a carga mais recente, por quem opera a carga externa. Conferir que cada conta desativada na carga está desativada e que os perfis coincidem.
-5. Comparar o tópico do período perdido com o banco, com a identidade de leitura, e gravar `publicacaoIncerta` nos processos pendentes encontrados, registrando quem, quando e quais `idProcesso`.
-6. Conferir a saúde dos dois programas e liberar o uso, registrando o instante.
+5. Comparar o tópico do período perdido com o banco, com a identidade de leitura, e gravar `publicacaoIncerta` **só nos processos que continuam em Enviado para Backoffice** e aparecem no tópico (um processo aceito nunca tem a marca, NFR8.4), registrando quem, quando e quais `idProcesso`. O papel de recuperação faz a gravação com a mesma condição de status.
+6. **Senhas:** a restauração devolve as contas ao estado da cópia, então senhas trocadas e bloqueios posteriores a ela se perdem, e a carga não pode regravar `senhaProtegida` ou `senhaTemporaria` de conta existente. Antes de liberar, avisar os usuários de que a senha pode ter voltado à anterior à cópia; quem não conseguir entrar tem a senha inicial redefinida pela equipe de operação, com papel próprio no banco, registrando quem, quando e para qual conta [assumption].
+7. Conferir a saúde dos dois programas e liberar o uso, registrando o instante.
 
-O uso não é liberado sem os passos 3 a 5. Os cadastros perdidos são redigitados; os riscos aceitos de `reliability-requirements.md` continuam.
+O uso não é liberado sem os passos 3 a 6. Os cadastros perdidos são redigitados; os riscos aceitos de `reliability-requirements.md` continuam.
 
 ## Medida de disponibilidade (NFR2.1)
 
-Uma parada conta como **recuperação do banco**, fora do cálculo, somente quando há restauração de cópia, do instante da falha (passo 1) ao da liberação (passo 6), ambos registrados. Qualquer outra queda do banco **entra** no cálculo [assumption].
+Uma parada conta como **recuperação do banco**, fora do cálculo, somente quando há restauração de cópia, do instante da falha (passo 1) ao da liberação (passo 7), ambos registrados. Qualquer outra queda do banco **entra** no cálculo [assumption].
 
 ## Assumptions & Open Questions
 

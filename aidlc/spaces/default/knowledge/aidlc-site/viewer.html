@@ -63,8 +63,11 @@ details.card>summary{cursor:pointer;font-weight:600}
 .g-label{width:260px;flex:none;padding:3px 8px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .g-track{position:relative;flex:1;height:24px;min-width:520px;background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:var(--cell) 100%}
 .g-bar{position:absolute;top:3px;height:18px;border-radius:5px;color:#fff;font-size:11px;padding:0 6px;line-height:18px;overflow:hidden;white-space:nowrap}
-.g-bolt{background:var(--brand);color:var(--brand-ink)}.g-unit{background:#0e8a5f}.g-skel{background:#c7791b}
+.g-bolt{background:#475569;color:#fff}
+.g-todo{background:var(--line);color:var(--ink);border:1px solid var(--muted)}.g-now{background:var(--brand);color:var(--brand-ink)}
 .g-stories{padding:4px 8px 8px 268px;display:flex;gap:5px;flex-wrap:wrap}
+.g-done{background:var(--ok);color:var(--brand-ink)}
+.chip.s-done{background:var(--ok);color:var(--brand-ink);border-color:var(--ok)}.chip.s-now{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
 .chip{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;background:var(--code);cursor:default}
 .note{background:var(--info-bg);border-left:4px solid var(--brand);padding:8px 12px;border-radius:6px;margin:10px 0;font-size:14px}
 .warn{background:var(--warn-bg);border-left-color:var(--warn)}
@@ -179,6 +182,7 @@ pages.visao = () => {
   sum.innerHTML = `<div><b>${esc(D.state.project)}</b></div><div class="meta" style="color:var(--muted)">Escopo ${esc(D.state.scope)} · profundidade ${esc(D.state.depth)} · início ${esc((D.state.startDate || '').slice(0, 10))}</div>
   <div class="progress"><i style="width:${pct}%"></i></div><div><b>${done}</b> de <b>${exec.length}</b> etapas concluídas (${pct}%)${D.state.inProgress ? ' · em andamento: <b>' + esc(stageName(D.state.inProgress)) + '</b>' : ''}</div>`;
   root.append(sum);
+  root.insertAdjacentHTML('beforeend', nowBanner());
   const kpi = el('div', 'grid');
   const k = (n, t) => `<div class="card"><div style="font-size:26px;font-weight:700">${n}</div><div style="color:var(--muted)">${t}</div></div>`;
   kpi.innerHTML = k(stories.length, 'histórias de usuário') + k(units.length, 'unidades de trabalho') + k(catalog.length, 'componentes') + k(openapi ? Object.values(openapi.paths).reduce((a, p) => a + Object.keys(p).filter((m) => ['get','post','put','delete','patch'].includes(m)).length, 0) : 0, 'operações na API (C1)') + k((file('domain-design/decisions.md') || '').match(/^## ADR-/gm)?.length || 0, 'decisões de arquitetura');
@@ -369,6 +373,8 @@ pages.bolts = () => {
     ? '<div class="note warn"><b>Ordem provisória.</b> Delivery Planning ainda não definiu a sequência dos Bolts: o gráfico mostra uma unidade por Bolt, em ordem que respeita as dependências. Depois dessa etapa, <code>bolt-plan.md</code> ganha um bloco <code>bolts:</code> e o gráfico passa a usá-lo.</div>'
     : `<div class="note">Plano de <code>bolt-plan.md</code>. Execução: <b>${esc(sc.exec)}</b>.</div>`));
   const cell = 100 / sc.total;
+  const RM = roadmap();
+  root.append(h('<div class="note"><b>Como ler:</b> a barra cinza-escura de cada Bolt é só o plano. Nas unidades, a cor diz a situação: verde, concluída; azul, em andamento; cinza-claro, pendente. Cada unidade mostra se está <span class="badge b-done">Concluída</span>, <span class="badge b-now">Em andamento</span> ou <span class="badge">Pendente</span>, com as etapas feitas (de ' + CONSTR.length + '). As histórias abaixo de cada unidade seguem a situação dela: <span class="chip s-done">entregue</span> <span class="chip s-now">em construção</span> <span class="chip">pendente</span>. <b>Não há registro por história:</b> "entregue" significa que a unidade terminou o desenho e o código, não que os critérios de aceite foram testados.</div>'));
   const g = el('div', 'gantt'); g.style.setProperty('--cell', cell + '%');
   const trackW = Math.max(520, sc.total * 62);
   const freeze = EST.congelamento;
@@ -381,15 +387,18 @@ pages.bolts = () => {
     const row = el('div', 'g-row');
     const frz = Array.from({ length: sc.total }, (_, i) => isFrozen(i) ? `<i style="position:absolute;left:${i * cell}%;width:${cell}%;top:0;bottom:0;background:var(--warn-bg);opacity:.7"></i>` : '').join('');
     const span = (s, e) => EST.inicio ? ` · ${fmt(addDays(EST.inicio, s * 7))} a ${fmt(addDays(EST.inicio, e * 7 - 3))}` : '';
-    row.innerHTML = `<div class="g-label"><b>${esc(b.name)}</b>${b.skeleton ? ' · fatia fina' : ''} · ${wk(b.end - b.start)}</div><div class="g-track" style="min-width:${trackW}px">${frz}<div class="g-bar g-bolt" style="left:${b.start * cell}%;width:${(b.end - b.start) * cell}%" title="${esc(b.units.join(', ') + span(b.start, b.end))}">${esc(b.units.join(', '))} · ${wk(b.end - b.start)}${span(b.start, b.end)}</div></div>`;
+    row.innerHTML = `<div class="g-label"><b>${esc(b.name)}</b>${b.skeleton ? ' · fatia fina' : ''} · ${wk(b.end - b.start)}${(() => { const rb = roadmap().bolts.find((x) => x.name === b.name); return rb ? ' · <span class="badge ' + BST[rb.status][1] + '">' + BST[rb.status][0] + '</span>' : ''; })()}</div><div class="g-track" style="min-width:${trackW}px">${frz}<div class="g-bar g-bolt" style="left:${b.start * cell}%;width:${(b.end - b.start) * cell}%" title="${esc(b.units.join(', ') + span(b.start, b.end))}">${esc(b.units.join(', '))} · ${wk(b.end - b.start)}${span(b.start, b.end)}</div></div>`;
     g.append(row);
     for (const r of b.rows) {
       const ur = el('div', 'g-row'); const u = r.unit || {};
       const us = stories.filter((s) => (storyUnit[s.id] || []).includes(u.id));
-      ur.innerHTML = `<div class="g-label" style="padding-left:22px" title="${esc(u.title || '')}">${esc(u.id || '')} ${esc(r.name)}</div><div class="g-track" style="min-width:${trackW}px">${frz}<div class="g-bar ${b.skeleton ? 'g-skel' : 'g-unit'}" style="left:${r.start * cell}%;width:${(r.end - r.start) * cell}%">${esc(u.size || '')} · ${wk(r.end - r.start)} · ${us.length} histórias</div></div>`;
+      const ui = RM.bolts.flatMap((x) => x.units).find((x) => x.name === r.name) || { status: 'todo', done: 0, total: CONSTR.length };
+      const [ulab, ucls] = BST[ui.status];
+      const ustate = ui.status === 'done' ? ['entregue', 's-done'] : ui.status === 'now' ? ['em construção', 's-now'] : ['pendente', ''];
+      ur.innerHTML = `<div class="g-label" style="padding-left:22px" title="${esc(u.title || '')}">${esc(u.id || '')} ${esc(r.name)} <span class="badge ${ucls}">${ui.status === 'now' ? 'Em andamento' : ulab}</span></div><div class="g-track" style="min-width:${trackW}px">${frz}<div class="g-bar ${ui.status === 'done' ? 'g-done' : ui.status === 'now' ? 'g-now' : 'g-todo'}" style="left:${r.start * cell}%;width:${(r.end - r.start) * cell}%">${esc(u.size || '')} · ${wk(r.end - r.start)} · ${us.length} histórias · etapas ${ui.done}/${ui.total}${ui.status === 'now' ? ' · agora: ' + esc(stageName(ui.stage)) : ''}</div></div>`;
       g.append(ur);
       const sr = el('div', 'g-stories');
-      sr.innerHTML = us.map((s) => `<span class="chip" title="${esc(s.title)}">${s.id} <small style="color:var(--muted)">${esc((s.priority || '').split(' ')[0])}</small></span>`).join('');
+      sr.innerHTML = us.map((s) => `<span class="chip ${ustate[1]}" title="${esc(s.title)} — ${ustate[0]} (situação da unidade ${esc(u.id || '')})">${s.id} <small style="${ustate[1] ? '' : 'color:var(--muted)'}">${esc((s.priority || '').split(' ')[0])}</small></span>`).join('');
       g.append(sr);
     }
   }
@@ -468,8 +477,84 @@ pages.contratos = () => {
   return root;
 };
 
+// ---- execução por unidade e etapa (vem da auditoria) --------------------------
+const EX = D.execution || { cells: {}, recent: [], now: null };
+const fmtAt = (s) => s ? new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+const CONSTR = ['functional-design', 'nfr-requirements', 'nfr-design', 'infrastructure-design', 'code-generation'];
+// Roteiro: cruza o plano de Bolts (bolt-plan.md) com a auditoria. Uma unidade conta como
+// concluída quando todas as etapas de CONSTR têm UNIT_COMPLETED (build-and-test não é medido aqui).
+function roadmap() {
+  const sc = schedule();
+  const byName = Object.fromEntries(units.map((u) => [u.name, u]));
+  const uinfo = (name) => {
+    const stagesDone = CONSTR.filter((s) => (EX.cells[name + '/' + s] || {}).status === 'done');
+    const started = CONSTR.some((s) => EX.cells[name + '/' + s]);
+    const status = stagesDone.length === CONSTR.length ? 'done' : started ? 'now' : 'todo';
+    const cur = CONSTR.find((s) => (EX.cells[name + '/' + s] || {}).status !== 'done');
+    return { name, id: (byName[name] || {}).id || name, title: (byName[name] || {}).title || '', done: stagesDone.length, total: CONSTR.length, status, stage: cur };
+  };
+  const bolts = sc.bolts.map((b) => {
+    const us = b.units.map(uinfo);
+    const status = us.every((u) => u.status === 'done') ? 'done' : us.some((u) => u.status !== 'todo') ? 'now' : 'todo';
+    return { name: b.name, goal: b.goal || '', skeleton: b.skeleton, units: us, status };
+  });
+  const atual = bolts.find((b) => b.status === 'now') || null;
+  const proximo = bolts.find((b) => b.status === 'todo') || null;
+  const allUnits = bolts.flatMap((b) => b.units);
+  return { bolts, atual, proximo, totalUnits: allUnits.length, unitsDone: allUnits.filter((u) => u.status === 'done').length, unitsNow: allUnits.filter((u) => u.status === 'now').length, unitsTodo: allUnits.filter((u) => u.status === 'todo').length };
+}
+const BST = { done: ['Concluído', 'b-done'], now: ['Atual', 'b-now'], todo: ['Pendente', ''] };
+function nowBanner() {
+  const n = EX.now;
+  if (!n) return '';
+  const r = roadmap();
+  const txt = n.status === 'now'
+    ? `Em andamento agora: <b>${esc(stageName(n.stage))}</b> da unidade <b>${esc(n.unit)}</b>${n.reopens ? ' (reaberta ' + n.reopens + 'x)' : ''}.`
+    : `Último trabalho: <b>${esc(stageName(n.stage))}</b> da unidade <b>${esc(n.unit)}</b>, concluído em ${fmtAt(n.completedAt)}.`;
+  const bolt = `<br>Bolt atual: <b>${r.atual ? esc(r.atual.name) : 'nenhum em andamento'}</b> · próximo: <b>${r.proximo ? esc(r.proximo.name) + ' (' + r.proximo.units.map((u) => esc(u.id)).join(', ') + ')' : 'nenhum, é o último'}</b> · unidades: ${r.unitsDone} concluídas, ${r.unitsNow} em andamento, ${r.unitsTodo} pendentes (de ${r.totalUnits}).`;
+  return `<div class="note ${n.status === 'now' ? '' : 'warn'}">${txt}${bolt} <a href="#/execucao">Ver o roteiro</a></div>`;
+}
+pages.execucao = () => {
+  const root = el('div');
+  root.append(el('h2', null, 'Andamento por unidade'));
+  root.append(el('p', 'lead', 'Lido da auditoria do fluxo. O estado geral só marca uma etapa como concluída quando todas as unidades terminam; aqui cada unidade aparece por etapa, com revisões e reaberturas.'));
+  root.insertAdjacentHTML('beforeend', nowBanner());
+  const rm = roadmap();
+  root.append(el('h3', null, 'Roteiro dos Bolts'));
+  root.append(el('p', 'lead', 'Ordem do <code>bolt-plan.md</code>. Cada unidade tem ' + CONSTR.length + ' etapas de desenho e código (' + CONSTR.map(stageName).join(', ') + '). O Bolt é "Atual" quando alguma unidade dele já começou e ainda não terminou tudo; "Pendente" é o que ainda não começou. Testes e publicação não entram nessa conta.'));
+  const rt0 = el('table');
+  rt0.innerHTML = '<tr><th>Bolt</th><th>Objetivo</th><th>Unidades</th><th>Progresso</th><th>Situação</th></tr>' + rm.bolts.map((b) => {
+    const nxt = b === rm.proximo;
+    const [lab, cls] = BST[b.status];
+    const prog = b.units.map((u) => `<div><code>${esc(u.id)}</code> ${u.done}/${u.total}${u.status === 'now' ? ' · agora: ' + esc(stageName(u.stage)) : u.status === 'todo' ? ' · não iniciada' : ''}<div class="progress" style="margin:2px 0"><i style="width:${Math.round(u.done / u.total * 100)}%"></i></div></div>`).join('');
+    return `<tr${b === rm.atual ? ' style="outline:2px solid var(--brand)"' : ''}><td><b>${esc(b.name)}</b>${b.skeleton ? '<br><small>fatia fina</small>' : ''}</td><td>${esc(b.goal)}</td><td>${b.units.map((u) => `${esc(u.id)} ${esc(u.name.replace(/^u\d+-/, ''))}`).join('<br>')}</td><td style="min-width:170px">${prog}</td><td><span class="badge ${cls}">${lab}</span>${nxt ? '<br><span class="badge b-gate">Próximo</span>' : ''}</td></tr>`;
+  }).join('');
+  root.append(rt0);
+  root.append(el('h3', null, 'Etapas por unidade'));
+  const cells = Object.values(EX.cells);
+  const unitNames = [...new Set([...rm.bolts.flatMap((b) => b.units.map((u) => u.name)), ...cells.map((c) => c.unit)])];
+  if (!unitNames.length) { root.append(el('p', 'empty', 'Ainda não há trabalho por unidade registrado.')); return root; }
+  const stagesUsed = CONSTR;
+  const t = el('table', 'matrix');
+  t.innerHTML = '<tr><th>Unidade</th>' + stagesUsed.map((s) => `<th>${esc(stageName(s))}</th>`).join('') + '</tr>' + unitNames.map((u) => {
+    return `<tr><td><b>${esc(u)}</b></td>` + stagesUsed.map((s) => {
+      const c = EX.cells[u + '/' + s];
+      if (!c) return '<td><span class="badge">Pendente</span></td>';
+      const last = c.reviews[c.reviews.length - 1];
+      const cls = c.status === 'done' ? 'b-done' : 'b-now';
+      return `<td><span class="badge ${cls}">${c.status === 'done' ? 'Concluída' : 'Em andamento'}</span><br><small>${c.status === 'done' ? fmtAt(c.completedAt) : 'desde ' + fmtAt(c.startedAt || c.reopenedAt || c.lastActivityAt)}</small>${last ? `<br><small>Revisão ${esc(last.verdict)} (${c.reviews.length})</small>` : ''}${c.reopens ? `<br><small>reaberta ${c.reopens}x</small>` : ''}</td>`;
+    }).join('') + '</tr>';
+  }).join('');
+  root.append(t);
+  root.append(el('h3', null, 'Últimos eventos'));
+  const rt = el('table');
+  rt.innerHTML = '<tr><th>Quando</th><th>Unidade</th><th>Etapa</th><th>O que aconteceu</th></tr>' + EX.recent.map((e) => `<tr><td>${fmtAt(e.at)}</td><td>${esc(e.unit || '—')}</td><td>${esc(stageName(e.stage))}</td><td>${esc(e.text)}</td></tr>`).join('');
+  root.append(rt);
+  return root;
+};
+
 // ---- navegação ----------------------------------------------------------------
-const NAV = [['visao', 'Visão geral'], ['historias', 'Histórias'], ['c4', 'Arquitetura (C4)'], ['adrs', 'Decisões (ADR)'], ['sequencias', 'Sequências'], ['estados', 'Estados'], ['bolts', 'Unidades e Bolts'], ['contratos', 'Contratos e integração']];
+const NAV = [['visao', 'Visão geral'], ['execucao', 'Andamento por unidade'], ['bolts', 'Unidades e Bolts'], ['historias', 'Histórias'], ['c4', 'Arquitetura (C4)'], ['adrs', 'Decisões (ADR)'], ['sequencias', 'Sequências'], ['estados', 'Estados'], ['contratos', 'Contratos e integração']];
 function drawNav(cur, slug) {
   const nav = $('#nav'); nav.innerHTML = '';
   for (const [k, t] of NAV) { const a = el('a', cur === k ? 'on' : '', esc(t)); a.href = '#/' + k; nav.append(a); }

@@ -58,6 +58,7 @@
   "reverse": [
     { "id": "BR1.6", "status": "N/A", "target": "FR1.5, antecipada para a U1 pela resposta Q7" },
     { "id": "BR1.9", "status": "N/A", "target": "regra de segurança derivada de FR1.2 e FR1.6" },
+    { "id": "BR1.10", "status": "N/A", "target": "recuperação de perfis e troca obrigatória ao recarregar a página (Q8), derivada de FR1.2 e FR1.6" },
     { "id": "BR2.6", "status": "N/A", "target": "falha parcial da consulta em duas chamadas (Q5)" },
     { "id": "BR4.5", "status": "N/A", "target": "integridade de FR7.5 e FR7.6" },
     { "id": "BR5.2", "status": "N/A", "target": "condições do aceite derivadas de FR5.2 e do contrato C1" },

@@ -1,0 +1,111 @@
+asyncapi: "3.0.0"
+info:
+  title: "C2 - Cadastro aceito"
+  version: "1"
+  description: "Mensagem publicada pelo programa de negócio quando o Backoffice aceita um cadastro. Gerado de packages/contratos (npm run contratos); não edite à mão. A chave da mensagem é o idCliente. Publicação com acks=all e produtor idempotente; a entrega é pelo menos uma vez, então quem consome precisa tolerar repetição (idProcesso)."
+channels:
+  cadastroAceito:
+    address: "cadastro.clientes.publicados"
+    messages:
+      CadastroAceito:
+        "$ref": "#/components/messages/CadastroAceito"
+operations:
+  publicarCadastroAceito:
+    action: "send"
+    channel:
+      "$ref": "#/channels/cadastroAceito"
+    summary: "O negócio publica; só ele escreve no tópico."
+components:
+  messages:
+    CadastroAceito:
+      contentType: "application/json"
+      payload:
+        type: "object"
+        additionalProperties: false
+        required:
+          - "versaoDaMensagem"
+          - "idProcesso"
+          - "tipo"
+          - "publicadoEm"
+          - "cliente"
+        properties:
+          versaoDaMensagem:
+            type: "integer"
+            const: 1
+          idProcesso:
+            type: "string"
+            pattern: "^[0-9]{1,19}$"
+          tipo:
+            type: "string"
+            enum:
+              - "novoCadastro"
+              - "alteracao"
+              - "cancelamento"
+              - "reabertura"
+          publicadoEm:
+            type: "string"
+            format: "date-time"
+          cliente:
+            type: "object"
+            additionalProperties: false
+            required:
+              - "idCliente"
+              - "cpf"
+              - "nome"
+              - "status"
+            properties:
+              idCliente:
+                type: "string"
+                pattern: "^[0-9]{1,19}$"
+              cpf:
+                type: "string"
+                pattern: "^[0-9]{11}$"
+              nome:
+                type: "string"
+                minLength: 1
+              email:
+                type: "string"
+                minLength: 1
+              telefone:
+                type: "string"
+                minLength: 1
+              dataNascimento:
+                type: "string"
+                format: "date"
+              endereco:
+                type: "object"
+                additionalProperties: false
+                properties:
+                  cep:
+                    type: "string"
+                  logradouro:
+                    type: "string"
+                  numero:
+                    type: "string"
+                  complemento:
+                    type: "string"
+                  bairro:
+                    type: "string"
+                  cidade:
+                    type: "string"
+                  uf:
+                    type: "string"
+              status:
+                type: "string"
+                enum:
+                  - "ativo"
+                  - "cancelado"
+          mudancas:
+            type: "array"
+            items:
+              type: "object"
+              additionalProperties: false
+              properties:
+                campo:
+                  type: "string"
+                valorAntes:
+                  type: "string"
+                valorDepois:
+                  type: "string"
+          motivo:
+            type: "string"

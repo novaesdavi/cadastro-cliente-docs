@@ -28,3 +28,15 @@ aidlc/diagnostics/
 
 # Graphify: grafo gerado localmente
 graphify-out/
+
+# Aplicação: dependências, saídas geradas e arquivos locais
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env*
+!.env.example
+.certs/
+.terraform/
+*.tfstate*
+*.tfplan
